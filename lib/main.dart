@@ -3,7 +3,18 @@ import 'package:babycare/pages/Welcome.dart';
 import 'package:babycare/pages/Home.dart';
 import 'package:babycare/pages/Singup.dart';
 import 'package:babycare/pages/Login.dart';
+import 'dart:ui';
 
+class BabyCareColors{
+  // app colors
+  static const Color primaryGreen =Color(0xFFE0F2E9);
+  static const Color secondGreen =Color(0xff004d40);
+  // status colors
+  static const Color dangerRed =Color(0xffE52020);
+  static const Color warningOrange =Color(0xffF97A00);
+  static const Color normalGreen = Color(0xff4CAF50);
+  static const Color lowBlue= Color(0xff2196F3);
+}
 void main() {
   runApp(MyApp());
 }

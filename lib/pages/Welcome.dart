@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:animated_text_kit/animated_text_kit.dart';
 
-bool isExit = false;
+bool isExit = true;
 
 class Welcome extends StatefulWidget {
   @override
