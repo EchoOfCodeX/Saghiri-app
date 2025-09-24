@@ -28,7 +28,8 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: Welcome(), // الصفحة الرئيسية عند فتح التطبيق
+      home: Welcome(), // الصفحة الرئيسية عند فتflutter doctor
+// التطبيق
       routes: {
         "Home": (context) => Home(),
         "Signup": (context) => SignUpPage(),

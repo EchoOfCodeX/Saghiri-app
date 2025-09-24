@@ -13,86 +13,104 @@ String getAge(int ageMonth) {
     return "Toddler";
   }
 }
-// function that change the colors and the message from the state of temp
-Map<String, dynamic> getTempStatus(double temp ,int ageMonth ) {
+
+
+// function that change  the message from the state of temp
+Map< String , dynamic > getTempStatus(double temp ,int ageMonth ) {
   String message;
-  Color color;
 switch(getAge(ageMonth)){
   case "Newborn":{
     if(temp<36){
-      color=BabyCareColors.lowBlue;
-      message="Low temperature, keep baby warm";
+      message= "Low temperature";
     }else if(temp<37.5){
-      color=BabyCareColors.normalGreen;
       message="Normal temperature";
     }else if(temp<38){
-      color=BabyCareColors.warningOrange;
-      message="Slight fever, monitor closely";
+      message="Slight fever";
     }else {
-      color=BabyCareColors.dangerRed;
-      message="Danger! See a doctor immediately";
+      message="Danger!";
     }
     break ;
   }
   case "Young Infant": {
     if(temp<36){
-      color=BabyCareColors.lowBlue;
-      message="Low temperature, keep baby warm";
+      message="Low temperature";
     } else if(temp <37.5){
-      color=BabyCareColors.normalGreen;
       message="Normal temperature";
     } else if(temp<38){
-      color=BabyCareColors.warningOrange;
       message="Monitor (possibly due to teething)";
     } else if(temp<39){
-      color=BabyCareColors.warningOrange;
-      message="High fever, keep monitoring";
+      message="High fever";
     } else{
-      color=BabyCareColors.dangerRed;
-      message="Danger! See a doctor immediately";
+      message="Danger!";
     }
     break;
   }
   case "Older Infant":{
     if(temp<36){
-      color=BabyCareColors.lowBlue;
-      message="Low temperature, keep baby warm";
+      message="Low temperature";
     }else if(temp <37.5){
-    color=BabyCareColors.normalGreen;
     message="Normal temperature";
     }else if(temp<39){
-      color=BabyCareColors.warningOrange;
-      message="High fever, keep monitoring";
+      message="High fever";
     } else{
-      color=BabyCareColors.dangerRed;
-      message="Danger! See a doctor immediately";
+      message="Danger!";
     }
     break;
   }
   case "Toddler":{
     if(temp<36){
-      color=BabyCareColors.lowBlue;
-      message="Low temperature, keep baby warm";
+      message="Low temperature";
     }else if(temp <37.5){
-      color=BabyCareColors.normalGreen;
       message="Normal temperature";
     }else if(temp<39){
-      color=BabyCareColors.warningOrange;
-      message="High fever, keep monitoring";
+      message="High fever";
     } else{
-      color=BabyCareColors.dangerRed;
-      message="Danger! See a doctor immediately";
+      message="Danger!";
     }
     break;
 }
   default: {
-    color = BabyCareColors.normalGreen;
     message = "Age group not defined";
     break;
   }
-
 }
-  return {"message": message, "color": color ,"temperature": temp};
-
+  return {"message": message ,"temperature": temp};
+}
+// function change the colors of message
+Color getTempColor (String message){
+  if(message =="Low temperature"){
+    return (BabyCareColors.lowBlue);
+  } else if(message =="Normal temperature"){
+    return (BabyCareColors.normalGreen);
+  } else if(message =="Slight fever" ||
+      message =="Monitor (possibly due to teething)" ||
+      message=="High fever"){
+    return (BabyCareColors.warningOrange);
+  }else if(message =="Danger!"){
+    return (BabyCareColors.dangerRed);
+  }
+return (Colors.black26);
 }
 
+// function of heart beat message
+Map< String , dynamic > getHeartStatus(double heartrate ,int ageMonth ){
+  String? message;
+  switch(getAge(ageMonth)) {
+    case "Newborn":{
+      if(heartBrate<80){
+        message="";
+      }
+    }
+    case "Young Infant":{
+
+    }
+    case "older Infant":{
+
+    }
+    case "toddler":{
+
+    }
+    default:
+
+  } //I use  switch for cases of ages by mounth
+}

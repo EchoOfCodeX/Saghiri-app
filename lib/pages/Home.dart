@@ -14,10 +14,14 @@ final double temp = 39;
 final double heart = 113;
 final double breath= 2; // Should be "breath" for breathing rate
 
+
 class HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
+    final tempStatus = getTempStatus(temp, age)['message'];
+    final tempColor = getTempColor(tempStatus);
     return Scaffold(
+
       appBar: AppBar(
         toolbarHeight: 120,
         backgroundColor: BabyCareColors.primaryGreen,
@@ -26,15 +30,15 @@ class HomeState extends State<Home> {
             bottom: Radius.circular(30),
           ),
         ), // shape
-        leadingWidth: 130,
+     /*leadingWidth: 130,
         leading: Padding(
           padding: const EdgeInsets.all(10.0),
-          child: Image.asset(
+         child: Image.asset(
             "assets/duck.jpg",
             height: 100,
             width: 100,
           ),
-        ),
+        ),*/
         actions: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,7 +86,7 @@ class HomeState extends State<Home> {
                 width: 160,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: getTempStatus(temp, age)['color'],
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
@@ -95,22 +99,27 @@ class HomeState extends State<Home> {
     child:  Column(
     mainAxisAlignment: MainAxisAlignment.center,
     children: [
+      Row(
+        children: [
+    Icon(Icons.device_thermostat, color: tempColor, size: 32), // أيقونة المحرار
+    SizedBox  (width: 1),
     Text(
     "$temp °C",
     style: TextStyle(
     fontSize: 32,
     fontWeight: FontWeight.bold,
-    color: Colors.white,
+    color:  tempColor
     ),
-    ),
+    ),]),
     SizedBox(height: 8),
     Text(
     getTempStatus(temp,age)['message'],
     style: TextStyle(
     fontSize: 16,
     fontWeight: FontWeight.w500,
-    color: Colors.white,
+    color:  tempColor
     ),
+      textAlign: TextAlign.center
     ),
     ],
     ),
