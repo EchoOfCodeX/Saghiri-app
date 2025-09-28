@@ -16,7 +16,7 @@ String getAge(int ageMonth) {
 
 
 // function that change  the message from the state of temp
-Map< String , dynamic > getTempStatus(double temp ,int ageMonth ) {
+/*Map< String , dynamic > getTempStatus(double temp ,int ageMonth ) {
   String message;
 switch(getAge(ageMonth)){
   case "Newborn":{
@@ -75,8 +75,8 @@ switch(getAge(ageMonth)){
   }
 }
   return {"message": message ,"temperature": temp};
-}
-// function change the colors of message
+}*/
+/*function change the colors of message
 Color getTempColor (String message){
   if(message =="Low temperature"){
     return (BabyCareColors.lowBlue);
@@ -90,27 +90,6 @@ Color getTempColor (String message){
     return (BabyCareColors.dangerRed);
   }
 return (Colors.black26);
-}
+}*/
 
-// function of heart beat message
-Map< String , dynamic > getHeartStatus(double heartrate ,int ageMonth ){
-  String? message;
-  switch(getAge(ageMonth)) {
-    case "Newborn":{
-      if(heartBrate<80){
-        message="";
-      }
-    }
-    case "Young Infant":{
 
-    }
-    case "older Infant":{
-
-    }
-    case "toddler":{
-
-    }
-    default:
-
-  } //I use  switch for cases of ages by mounth
-}

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/pages/Welcome.dart';
-import 'package:babycare/pages/Home.dart';
+//import 'package:babycare/pages/Home.dart';
 import 'package:babycare/pages/Singup.dart';
 import 'package:babycare/pages/Login.dart';
 import 'dart:ui';
@@ -16,7 +16,7 @@ class BabyCareColors{
   static const Color lowBlue= Color(0xff2196F3);
 }
 void main() {
-  runApp(MyApp());
+  runApp(MyApp ());
 }
 
 class MyApp extends StatelessWidget {
@@ -31,7 +31,7 @@ class MyApp extends StatelessWidget {
       home: Welcome(), // الصفحة الرئيسية عند فتflutter doctor
 // التطبيق
       routes: {
-        "Home": (context) => Home(),
+        //"Home": (context) => Home(),
         "Signup": (context) => SignUpPage(),
         "Login": (context) => LoginPage(),
       },
