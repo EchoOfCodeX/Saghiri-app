@@ -5,6 +5,8 @@ import 'package:babycare/pages/Reminder.dart';
 import 'package:babycare/pages/Settings.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
+import '../functions.dart';
+
 class Home extends StatefulWidget {
   const Home({super.key});
 
@@ -18,7 +20,6 @@ class _HomeState extends State<Home> {
   String lastName = "Doe";
   int ageYear = 3;
   int ageMonth = 5;
-  double temp = 37;
   int _currentIndex = 0;
 
   @override
@@ -26,13 +27,13 @@ class _HomeState extends State<Home> {
     // we choose now each body because the appbar is fixed for all pages
     Widget currentPage;
     if (_currentIndex == 0) {
-      currentPage = HomeContent();
+      currentPage = const HomeContent();
     } else if (_currentIndex == 1) {
-      currentPage = Reminder();
+      currentPage = const Reminder();
     } else if (_currentIndex == 2) {
-      currentPage = History();
+      currentPage = const History();
     } else {
-      currentPage = Settings();
+      currentPage = const Settings();
     }
 
     return Scaffold(
@@ -42,11 +43,11 @@ class _HomeState extends State<Home> {
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(15)),
         ),
         leadingWidth: 80,
-        leading: Padding(
-          padding: const EdgeInsets.all(5.0),
+        leading: const Padding(
+          padding: EdgeInsets.all(5.0),
           child: CircleAvatar(
             radius: 30,
-            backgroundImage: const AssetImage('assets/lion-avatar.jpg'),
+            backgroundImage: AssetImage('assets/lion-avatar.jpg'),
           ),
         ),
         title: Column(
@@ -95,9 +96,9 @@ class _HomeState extends State<Home> {
           showUnselectedLabels: false,
           selectedFontSize: 14,
           unselectedFontSize: 0,
-          selectedIconTheme: IconThemeData(size: 32),
+          selectedIconTheme: const IconThemeData(size: 32),
           selectedItemColor: BabyCareColors.secondGreen,
-          unselectedIconTheme: IconThemeData(size: 22),
+          unselectedIconTheme: const IconThemeData(size: 22),
           items: const [
             BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
             BottomNavigationBarItem(icon: Icon(Icons.alarm), label: "Reminders"),
@@ -110,11 +111,12 @@ class _HomeState extends State<Home> {
   }
 }
 
-//this start the body of home page
+// Body of home page
 class HomeContent extends StatelessWidget {
-  final double temp =37;
-  final double heartRate =117;
-  final double breathing = 18;
+  final double temp = 37;
+  final double heartRate = 119;
+  final double breathing = 10;
+
   const HomeContent({super.key});
 
   @override
@@ -123,160 +125,99 @@ class HomeContent extends StatelessWidget {
       padding: const EdgeInsets.all(6.0),
       child: Column(
         children: [
-        SizedBox(
-          height: 60,
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              "Real-time Vital Signs:",
-              textDirection: TextDirection.ltr,
-              style: TextStyle(fontSize: 20, fontStyle: FontStyle.italic),
+          SizedBox(
+            height: 60,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                "Real-time Vital Signs:",
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(fontSize: 20, fontStyle: FontStyle.italic),
+              ),
             ),
           ),
-        ),
-        Row(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Temperature Card
-              Container(
-                width: MediaQuery.of(context).size.width * 0.45,
-                height: MediaQuery.of(context).size.height * 0.14,
-                decoration: BoxDecoration(
-                  color: BabyCareColors.containersColors,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      spreadRadius: 2,
-                      blurRadius: 6,
-                      offset: Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          "Temperature",
-                          style: TextStyle(fontSize: 18, color: Colors.grey),
-                        ),
-                        SizedBox(width: 8),
-                        Icon(FontAwesomeIcons.thermometerThreeQuarters, color: BabyCareColors.blueColors, size: 30),
-                      ],
-                    ),
-                    SizedBox(height: 5),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          "$temp °C",
-                          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                        ),
-                        SizedBox(width: 7),
-                        Icon(Icons.check_circle, color: Colors.green, size: 27),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(width: 10),
-              // Second container of heart rate
-              Container(
-                width: MediaQuery.of(context).size.width * 0.45,
-                height: MediaQuery.of(context).size.height * 0.14,
-                decoration: BoxDecoration(
-                  color: BabyCareColors.containersColors,
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      spreadRadius: 2,
-                      blurRadius: 6,
-                      offset: Offset(0, 3),
-                    )
-                  ],
-                ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          "Heart Rate",
-                          style: TextStyle(fontSize: 18, color: Colors.grey),
-                        ),
-                        SizedBox(width: 8),
-                        Icon(FontAwesomeIcons.heartbeat, color: BabyCareColors.blueColors, size: 30),
-                      ],
-                    ),
-                    SizedBox(height: 5),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          "$heartRate bpm",
-                          style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                        ),
-                        SizedBox(width: 7),
-                        Icon(Icons.check_circle, color: Colors.green, size: 27),
-                      ],
-                    ),
-                  ],
-                ),
+              // Temperature
+                  _buildCard(
+                    context,
+                    "Temperature",
+                    "$temp °C",
+                    FontAwesomeIcons.thermometerThreeQuarters,
+                    tempStatus(temp),
+                  ),
+              const SizedBox(width: 10),
+              // Column right: Heart Rate
+              _buildCard(
+                context,
+                "Heart Rate",
+                "$heartRate bpm",
+                FontAwesomeIcons.heartbeat,
+                  heartStatus(heartRate),
               ),
             ],
           ),
-          SizedBox(height: 40,),
-          // for the container of Breathing
-          Container(
-            child: Container(
-              width: MediaQuery.of(context).size.width * 0.50,
-              height: MediaQuery.of(context).size.height * 0.14,
-              decoration: BoxDecoration(
-                color: BabyCareColors.containersColors,
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    spreadRadius: 2,
-                    blurRadius: 6,
-                    offset: Offset(0, 3),
-                  )
-                ],
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        "Breathing",
-                        style: TextStyle(fontSize: 18, color: Colors.grey),
-                      ),
-                      SizedBox(width: 8),
-                      Icon(FontAwesomeIcons.lungs, color: BabyCareColors.blueColors, size: 30),
-                    ],
-                  ),
-                  SizedBox(height: 5),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        "$breathing bpm",
-                        style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(width: 7),
-                      Icon(Icons.check_circle, color: Colors.green, size: 27),
-                    ],
-                  ),
-                ],
-              ),
+          SizedBox(height: 20),
+          Center(
+            child: _buildCard(context,
+                "Breathing",
+                "$breathing bpm",
+                FontAwesomeIcons.lungs,
+                breathStatus(breathing),
             ),
           )
+          
+
+        ],
+      ),
+    );
+  }
+
+// widget that show the container style
+  Widget _buildCard(BuildContext context, String title, String value, IconData icon,Color colorStat ) {
+    return Container(
+      width: MediaQuery.of(context).size.width * 0.45,
+      height: MediaQuery.of(context).size.height * 0.14,
+      decoration: BoxDecoration(
+        color: BabyCareColors.containersColors,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            spreadRadius: 2,
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(fontSize: 18, color: Colors.grey),
+              ),
+              const SizedBox(width: 8),
+              Icon(icon, color: BabyCareColors.blueColors, size: 30),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value,
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(width: 7),
+               Icon(Icons.check_circle, color:colorStat , size: 28),
+            ],
+          ),
         ],
       ),
     );
