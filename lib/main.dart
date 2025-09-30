@@ -44,8 +44,8 @@ class MyApp extends StatelessWidget {
         "Home": (context) => Home(),
         "Signup": (context) => SignUpPage(),
         "Login": (context) => LoginPage(),
-        "Reminder": (context) => Reminder(),
-        "Settings": (context) => Settings(),
+        "Reminder": (context) => ReminderPage(),
+        "Settings": (context) => Setting(),
         "History": (context) => History(),
       },
     );

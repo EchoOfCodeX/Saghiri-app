@@ -29,11 +29,11 @@ class _HomeState extends State<Home> {
     if (_currentIndex == 0) {
       currentPage = const HomeContent();
     } else if (_currentIndex == 1) {
-      currentPage = const Reminder();
+      currentPage = const ReminderPage();
     } else if (_currentIndex == 2) {
       currentPage = const History();
     } else {
-      currentPage = const Settings();
+      currentPage = const Setting();
     }
 
     return Scaffold(
