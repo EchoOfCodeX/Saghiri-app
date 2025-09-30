@@ -123,11 +123,18 @@ class HomeContent extends StatelessWidget {
       padding: const EdgeInsets.all(6.0),
       child: Column(
         children: [
-          SizedBox(height: 10 ),
-          Container(
-              child: Text("Real-time Vital Signs:",textAlign: TextAlign.right,style: TextStyle(fontSize: 20,fontStyle: FontStyle.italic),)
+        SizedBox(
+          height: 60,
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              "Real-time Vital Signs:",
+              textDirection: TextDirection.ltr,
+              style: TextStyle(fontSize: 20, fontStyle: FontStyle.italic),
+            ),
           ),
-          Row(
+        ),
+        Row(
             children: [
               // Temperature Card
               Container(
@@ -156,7 +163,7 @@ class HomeContent extends StatelessWidget {
                           style: TextStyle(fontSize: 18, color: Colors.grey),
                         ),
                         SizedBox(width: 8),
-                        Icon(FontAwesomeIcons.thermometerThreeQuarters, color: BabyCareColors.blueColors, size: 35),
+                        Icon(FontAwesomeIcons.thermometerThreeQuarters, color: BabyCareColors.blueColors, size: 30),
                       ],
                     ),
                     SizedBox(height: 5),
@@ -202,7 +209,7 @@ class HomeContent extends StatelessWidget {
                           style: TextStyle(fontSize: 18, color: Colors.grey),
                         ),
                         SizedBox(width: 8),
-                        Icon(FontAwesomeIcons.heartbeat, color: BabyCareColors.blueColors, size: 35),
+                        Icon(FontAwesomeIcons.heartbeat, color: BabyCareColors.blueColors, size: 30),
                       ],
                     ),
                     SizedBox(height: 5),
@@ -224,8 +231,7 @@ class HomeContent extends StatelessWidget {
           ),
           SizedBox(height: 40,),
           // for the container of Breathing
-          Center(
-
+          Container(
             child: Container(
               width: MediaQuery.of(context).size.width * 0.50,
               height: MediaQuery.of(context).size.height * 0.14,
@@ -252,7 +258,7 @@ class HomeContent extends StatelessWidget {
                         style: TextStyle(fontSize: 18, color: Colors.grey),
                       ),
                       SizedBox(width: 8),
-                      Icon(FontAwesomeIcons.lungs, color: BabyCareColors.blueColors, size: 35),
+                      Icon(FontAwesomeIcons.lungs, color: BabyCareColors.blueColors, size: 30),
                     ],
                   ),
                   SizedBox(height: 5),
