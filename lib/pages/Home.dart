@@ -115,7 +115,7 @@ class _HomeState extends State<Home> {
 class HomeContent extends StatelessWidget {
   final double temp = 37;
   final double heartRate = 119;
-  final double breathing = 10;
+  final double breathing = 21;
 
   const HomeContent({super.key});
 
@@ -132,7 +132,7 @@ class HomeContent extends StatelessWidget {
               child: Text(
                 "Real-time Vital Signs:",
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(fontSize: 20, fontStyle: FontStyle.italic),
+                style: const TextStyle(fontSize: 20, fontStyle: FontStyle.italic,color:BabyCareColors.secondGreen),
               ),
             ),
           ),
@@ -166,8 +166,27 @@ class HomeContent extends StatelessWidget {
                 FontAwesomeIcons.lungs,
                 breathStatus(breathing),
             ),
+          ),
+          SizedBox(
+            height: 60,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                "Reminders of the day :",
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(fontSize: 20, fontStyle: FontStyle.italic,color:BabyCareColors.secondGreen),
+              ),
+            ),
+          ),
+          Container(
+            color: BabyCareColors.primaryGreen,
+            child: SingleChildScrollView(
+              child: Column(
+                children: reminders.map((r) => _buildReminder(r)).toList(),
+              ),
+            ),
           )
-          
+
 
         ],
       ),
@@ -180,7 +199,7 @@ class HomeContent extends StatelessWidget {
       width: MediaQuery.of(context).size.width * 0.45,
       height: MediaQuery.of(context).size.height * 0.14,
       decoration: BoxDecoration(
-        color: BabyCareColors.containersColors,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -223,3 +242,85 @@ class HomeContent extends StatelessWidget {
     );
   }
 }
+class ReminderModel {
+  final String title;     // العنوان الرئيسي للتذكير
+  final String subtitle;  // وصف قصير
+  final String type;      // نوع التذكير (دواء، فحص، إلخ)
+  ReminderModel({
+    required this.title,
+    required this.subtitle,
+    required this.type,
+  });
+}
+Widget _buildReminder(ReminderModel reminder) {
+  return Container(
+    margin: EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+    padding: EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.05),
+          blurRadius: 5,
+          offset: Offset(0, 3),
+        ),
+      ],
+    ),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        // for the title of reminder and subtitle represent the hour
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              reminder.title,
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 4),
+            Text(
+              reminder.subtitle,
+              style: TextStyle(fontSize: 14, color: Colors.grey),
+            ),
+          ],
+        ),
+
+        // the party of type
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          decoration: BoxDecoration(
+            color: BabyCareColors.babypink, // background of type
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            reminder.type,
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+List<ReminderModel> reminders = [
+  ReminderModel(
+    title: "Give Vitamin",
+    subtitle: "At 9:00 AM",
+    type: "Health",
+  ),
+  ReminderModel(
+    title: "Doctor Appointment",
+    subtitle: "Tomorrow 4:00 PM",
+    type: "Checkup",
+  ),
+  ReminderModel(
+    title: "Doctor Appointment",
+    subtitle: " 4:00 PM",
+    type: "doctor",
+  ),
+];
+
