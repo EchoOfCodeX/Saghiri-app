@@ -132,7 +132,7 @@ class HomeContent extends StatelessWidget {
               child: Text(
                 "Real-time Vital Signs:",
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(fontSize: 20, fontStyle: FontStyle.italic,color:BabyCareColors.secondGreen),
+                style: const TextStyle(fontSize: 18,color:BabyCareColors.secondGreen),
               ),
             ),
           ),
@@ -174,7 +174,7 @@ class HomeContent extends StatelessWidget {
               child: Text(
                 "Reminders of the day :",
                 textDirection: TextDirection.ltr,
-                style: const TextStyle(fontSize: 20, fontStyle: FontStyle.italic,color:BabyCareColors.secondGreen),
+                style: const TextStyle(fontSize: 18, color:BabyCareColors.secondGreen),
               ),
             ),
           ),
