@@ -45,6 +45,14 @@ public class Parent {
     @Column(name = "password",nullable = false)
     private String password;
 
+ //هذه راح نضيفها مؤقتا برك باش نحل المشكل لي كاين في parentservice
+    // تاع setpassword تجي حمرااااء(add getter and setter )
+    public void setPassword(String password){
+        this.password=password;
+    }
+    public String getPassword() {
+        return password;
+    }
 
 
 
