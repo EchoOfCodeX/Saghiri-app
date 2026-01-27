@@ -1,4 +1,4 @@
-package com.roudaina.babyCare.HeathRecordDTO;
+package com.roudaina.babyCare.DTO.HealthRecord;
 
 import jakarta.validation.constraints.*;
 import lombok.*;

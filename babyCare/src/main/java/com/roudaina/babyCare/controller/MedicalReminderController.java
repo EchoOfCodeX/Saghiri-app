@@ -57,6 +57,7 @@ public class MedicalReminderController {
     }
 
     // 🟢 حذف تذكير طبي
+    
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteReminder(@PathVariable Long id) {
         medicalReminderService.deleteReminder(id);

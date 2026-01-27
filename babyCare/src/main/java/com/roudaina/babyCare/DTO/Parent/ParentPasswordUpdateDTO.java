@@ -32,15 +32,13 @@ public class ParentPasswordUpdateDTO {
 
 
    public String getOldPassword(){
-        return newPassword;
+        return oldPassword;
     }
     //هنا حبيت نضيف oldpassword
 
 
-    public void setOldPassword(String oldPassword) {
-        this.oldPassword = oldPassword;
-    }
-    public void getOldPassword(){
+
+    public void getnewPassword(){
         return newPassword;
     }
 

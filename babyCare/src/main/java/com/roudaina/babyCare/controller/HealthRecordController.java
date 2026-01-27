@@ -1,6 +1,7 @@
 // HealthRecordController.java
 package com.roudaina.babyCare.controller;
 
+
 import com.roudaina.babyCare.DTO.HealthRecord.HealthRecordRequestDTO;
 import com.roudaina.babyCare.DTO.HealthRecord.HealthRecordResponseDTO;
 import jakarta.validation.Valid;
@@ -23,7 +24,7 @@ public class HealthRecordController {
     // 🟢 إنشاء HealthRecord جديد
     @PostMapping
     public ResponseEntity<HealthRecordResponseDTO> createHealthRecord(
-            @Valid @RequestBody com.roudaina.babyCare.HeathRecordDTO.HealthRecordRequestDTO dto) {
+            @Valid @RequestBody HealthRecordRequestDTO dto ){
         HealthRecordResponseDTO created = healthRecordService.createHealthRecord(dto);
         return new ResponseEntity<>(created, HttpStatus.CREATED); // 201 Created
     }

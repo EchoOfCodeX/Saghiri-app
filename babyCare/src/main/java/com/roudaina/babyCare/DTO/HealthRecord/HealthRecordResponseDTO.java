@@ -1,13 +1,15 @@
-package com.roudaina.babyCare.HeathRecordDTO;
+package com.roudaina.babyCare.DTO.HealthRecord;
+
 
 import com.roudaina.babyCare.Enum.HeartRateStatus;
 import com.roudaina.babyCare.Enum.TemperatureStatus;
 import lombok.*;
-import org.apache.tomcat.util.http.parser.HttpHeaderParser;
+//import org.apache.tomcat.util.http.parser.HttpHeaderParser;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
+//import java.math.BigDecimal;
+
 import java.time.LocalDateTime;
+
 @Getter
 @Setter
 @NoArgsConstructor
