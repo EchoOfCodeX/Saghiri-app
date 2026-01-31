@@ -1,5 +1,7 @@
 package com.roudaina.babyCare.entity;
 
+import com.roudaina.babyCare.Enum.HeartRateStatus;
+import com.roudaina.babyCare.Enum.TemperatureStatus;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -28,13 +30,13 @@ public class HealthRecord {
     @Min(value = 50, message = "Heart rate must be greater than 50")
     @Max(value = 200, message =("Heart rate must be less than 200"))
     @Column(name = "heartRate")
-     private Integer heartRate;
+     private HeartRateStatus heartRate;
 
     //Optional (اختيارية)
 
-   // @Size(max = 1000, message = "Notes must be less than 1000 characters")
-    //@Column(name = "notes", columnDefinition = "TEXT")
-    //private String notes;
+    @Size(max = 1000, message = "Notes must be less than 1000 characters")
+    @Column(name = "notes", columnDefinition = "TEXT")
+    private String notes;
 
 
 
@@ -47,7 +49,7 @@ public class HealthRecord {
     @DecimalMax(value = "45.0", message = "Temperature must be less than 45")
     @Digits(integer = 2, fraction = 2)
     @Column(name = "temperature", precision = 4, scale = 2)
-    private Double temperature;
+    private TemperatureStatus temperature;
 
 
 

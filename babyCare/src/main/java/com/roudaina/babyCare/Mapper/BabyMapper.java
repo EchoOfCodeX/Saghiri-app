@@ -6,7 +6,15 @@ import com.roudaina.babyCare.DTO.Baby.BabyUpdateDTO;
 import com.roudaina.babyCare.entity.Baby;
 import org.mapstruct.*;
 
-@Mapper(componentModel = "spring")
+
+@Mapper(
+        componentModel = "spring",
+        uses = {
+                HealthRecordMapper.class,
+                VaccineScheduleMapper.class,
+                MedicalReminderMapper.class
+        }
+)
 public interface BabyMapper {
 
 
@@ -14,19 +22,47 @@ public interface BabyMapper {
     @Mapping(target = "id", ignore = true) // ID is auto-generated
     @Mapping(target = "parent.id", source = "parentId")
     // map parentId to parent relation
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "healthRecords", ignore = true)
+    @Mapping(target = "vaccineSchedules", ignore = true)
+    @Mapping(target = "medicalReminders", ignore = true)
+
     Baby toEntity(BabyRequestDTO dto);
 
+
+
+
     // Convert Baby Entity -> BabyResponseDTO
+    @Mapping(target = "healthRecords", source = "healthRecords")
+    @Mapping(target = "vaccineSchedules", source = "vaccineSchedules")
+    @Mapping(target = "medicalReminders", source = "medicalReminders")
+
     @Mapping(target = "babyId", source = "id")
     @Mapping(target = "parentId", source = "parent.id")
     @Mapping(target = "parentName", source = "parent.name")
     @Mapping(target = "email", source = "parent.email")
+    @Mapping(target = "ageInMonths", ignore = true)
+    @Mapping(target = "ageInDays", ignore = true)
+    @Mapping(target = "ageDescription", ignore = true)
+    @Mapping(target = "babyName", source = "name")
     BabyResponseDTO toResponseDTO(Baby entity);
 
-    // Update Baby from BabyUpdateDTO
+    // Update Baby from BabyUpdateDTO  to entity baby
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "parent", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "updatedAt", ignore = true)
+    @Mapping(target = "healthRecords", ignore = true)
+    @Mapping(target = "vaccineSchedules", ignore = true)
+    @Mapping(target = "medicalReminders", ignore = true)
+    @Mapping(target = "name", source = "babyName")
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateBabyFromDto(BabyUpdateDTO dto, @MappingTarget Baby entity);
 }
+
+
 
 
 

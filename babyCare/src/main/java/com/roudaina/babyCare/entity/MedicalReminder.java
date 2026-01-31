@@ -56,8 +56,10 @@ public class MedicalReminder {
 
 
 
+    @Builder.Default
     @Column(name = "is_recurring")
     private Boolean isRecurring = false;
+
 
     @Enumerated(EnumType.STRING)
     @Column(name = "recurrence_pattern")

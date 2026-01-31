@@ -37,6 +37,7 @@ public class MedicalReminderRequestDTO {
     @Size(max = 1000, message = "Notes must be less than 1000 characters")
     private String description;
 
+    @Builder.Default
     private Boolean isRecurring = false;
 
     private RecurrencePattern recurrencePattern;

@@ -33,7 +33,7 @@ public class VaccineSchedule {
     @NotNull(message = "Vaccine status is required")
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    private VaccineStatus Status;
+    private VaccineStatus status;
 
 
     @Column(name = "administered_date")

@@ -7,12 +7,11 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Getter
-@Setter
 public class LoginResponseDto {
 
     private String accessToken;
     private String refreshToken;
+    @Builder.Default// أبقيت @Builder.Default على tokenType لتكون القيمة الافتراضية "Bearer" عند استعمال Builder
     private String tokenType = "Bearer";
     private Long expiresIn;
     private ParentResponseDTO parent;

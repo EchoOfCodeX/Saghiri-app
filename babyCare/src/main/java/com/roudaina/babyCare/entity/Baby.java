@@ -43,8 +43,7 @@ public class Baby {
     @NotNull(message = "Date of birth is required")
     @Past(message = "Date of birth must be in the past ")
     @Column(name = "birth_date", nullable = false)
-    private LocalDate BirthDate;
-
+    private LocalDate birthDate;
 
 
     @CreationTimestamp

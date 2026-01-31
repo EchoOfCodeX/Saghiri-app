@@ -75,15 +75,15 @@ public class ParentService {
                 .orElseThrow(() -> new ConfigDataResourceNotFoundException("Parent not found with ID: " + id));
         //التحقق من كلمة المرور القديمة قبل التحديث هنا ندخل oldPasswrd
         if(!
-        existing.getPassword().equals(dto .getOldPassword())){
+                existing.getPassword().equals(dto .getOldPassword())){
             throw new ResolutionException(HttpStatus.BAD_REQUEST,"old password is incorrect");
         }
 
 
         // هنا لتعين كلمة مرور جديدة
-           existing.setPassword(dto.getNewPassword());
+        existing.setPassword(dto.getNewPassword());
 
-           // حفظالتغير في قاعدة البيانات
+        // حفظالتغير في قاعدة البيانات
         parentRepository.save(existing);
     }
 

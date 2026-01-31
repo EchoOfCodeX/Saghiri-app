@@ -24,35 +24,35 @@ public class BabyController {
 
     private final BabyService babyService;
 
-    // 🟢 إنشاء Baby جديد
+    //  إنشاء Baby جديد
     @PostMapping
     public ResponseEntity<BabyResponseDTO> createBaby(@Valid @RequestBody BabyRequestDTO dto) {
         BabyResponseDTO created = babyService.createBaby(dto);
         return new ResponseEntity<>(created, HttpStatus.CREATED); // 201 Created
     }
 
-    // 🟢 جلب جميع Babies
+    // جلب جميع Babies
     @GetMapping
     public ResponseEntity<List<BabyResponseDTO>> getAllBabies() {
         List<BabyResponseDTO> babies = babyService.getAllBabies();
         return ResponseEntity.ok(babies);
     }
 
-    // 🟢 جلب Baby واحد بالـ ID
+    // جلب Baby واحد بالـ ID
     @GetMapping("/{id}")
     public ResponseEntity<BabyResponseDTO> getBabyById(@PathVariable Long id) {
         BabyResponseDTO baby = babyService.getBabyById(id);
         return ResponseEntity.ok(baby);
     }
 
-    // 🟢 جلب Babies خاصين بـ Parent معيّن
+    // جلب Babies خاصين بـ Parent معيّن
     @GetMapping("/parent/{parentId}")
     public ResponseEntity<List<BabyResponseDTO>> getBabiesByParentId(@PathVariable Long parentId) {
         List<BabyResponseDTO> babies = babyService.getBabiesByParentId(parentId);
         return ResponseEntity.ok(babies);
     }
 
-    // 🟢 البحث بالاسم داخل Babies ل Parent معيّن
+    // البحث بالاسم داخل Babies ل Parent معيّن
     @GetMapping("/search")
     public ResponseEntity<List<BabyResponseDTO>> searchBabiesByParentAndName(
             @RequestParam Long parentId,
@@ -61,7 +61,7 @@ public class BabyController {
         return ResponseEntity.ok(babies);
     }
 
-    // 🟢 جلب Babies حسب الفترة الزمنية (تاريخ الميلاد)
+    //  جلب Babies حسب الفترة الزمنية (تاريخ الميلاد)
     @GetMapping("/birthdate-range")
     public ResponseEntity<List<BabyResponseDTO>> getBabiesByBirthDateRange(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
@@ -70,7 +70,7 @@ public class BabyController {
         return ResponseEntity.ok(babies);
     }
 
-    // 🟢 جلب Babies عندهم حرارة عالية
+    // جلب Babies عندهم حرارة عالية
     @GetMapping("/high-temperature")
     public ResponseEntity<List<BabyResponseDTO>> getBabiesWithHighTemperature(
             @RequestParam(defaultValue = "38.0") Double temperature) {
@@ -78,7 +78,7 @@ public class BabyController {
         return ResponseEntity.ok(babies);
     }
 
-    // 🟢 تعديل Baby
+    // تعديل Baby
     @PutMapping("/{id}")
     public ResponseEntity<BabyResponseDTO> updateBaby(
             @PathVariable Long id,
@@ -87,14 +87,14 @@ public class BabyController {
         return ResponseEntity.ok(updated);
     }
 
-    // 🟢 حذف Baby
+    // حذف Baby
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBaby(@PathVariable Long id) {
         babyService.deleteBaby(id);
         return ResponseEntity.noContent().build(); // 204 No Content
     }
 
-    // 🟣 حفظ صورة البروفايل للطفل
+    //  حفظ صورة البروفايل للطفل
     @PostMapping("/{id}/upload-profile-image")
     public ResponseEntity<String> uploadBabyProfileImage(
             @PathVariable Long id,

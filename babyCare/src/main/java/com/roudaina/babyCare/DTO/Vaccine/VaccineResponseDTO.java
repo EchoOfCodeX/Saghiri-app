@@ -1,9 +1,11 @@
 package com.roudaina.babyCare.DTO.Vaccine;
 
 
+import com.roudaina.babyCare.DTO.VaccineSchedule.VaccineScheduleResponseDTO;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Getter
 @Setter
@@ -24,5 +26,7 @@ public class VaccineResponseDTO {
     private LocalDateTime createdAt;
 
     private LocalDateTime updatedAt;
+
+    private List<VaccineScheduleResponseDTO> vaccineSchedules; // هنا ترجع المواعيد
 
 }

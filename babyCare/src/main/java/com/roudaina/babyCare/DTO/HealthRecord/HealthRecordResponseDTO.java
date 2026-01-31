@@ -25,7 +25,7 @@ public class HealthRecordResponseDTO {
     private String notes;
     private String  babyName;
     private Long babyId;
-    private TemperatureStatus tperatureStatus; // Normal, High, Low
+    private TemperatureStatus temperatureStatus; // Normal, High, Low
     private HeartRateStatus heartRateStatus;   // Normal, High, Low
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

@@ -1,6 +1,7 @@
 package com.roudaina.babyCare.DTO.VaccineSchedule;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.roudaina.babyCare.Enum.VaccineStatus;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -19,7 +20,7 @@ public class VaccineScheduleUpdateDTO {
 
 /// //
     @NotNull(message = "Status is required")
-    private com.roudaina.babyCare.Enum.VaccineStatus Status;
+    private VaccineStatus status;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate administeredDate;
