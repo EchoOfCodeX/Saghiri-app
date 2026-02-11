@@ -5,24 +5,26 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.List;
+
 
 @Entity
 @Table(name = "parents")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Parent {
 
     @Id
      @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "parent_id")
-    private long id;
+    @EqualsAndHashCode.Include
+    private Long id;
 
 
 
@@ -45,33 +47,25 @@ public class Parent {
     @Column(name = "password",nullable = false)
     private String password;
 
- //هذه راح نضيفها مؤقتا برك باش نحل المشكل لي كاين في parentservice
-    // تاع setpassword تجي حمرااااء(add getter and setter )
-    public void setPassword(String password){
-        this.password=password;
-    }
-    public String getPassword() {
-        return password;
-    }
-
-
-
-    @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
 
 
-    @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
 
-    //relationships
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 
-    @OneToMany(mappedBy = "parent",cascade =CascadeType.ALL,fetch = FetchType.LAZY)
-    @ToString.Exclude
-    private List<Baby> babies;
 
 
 }

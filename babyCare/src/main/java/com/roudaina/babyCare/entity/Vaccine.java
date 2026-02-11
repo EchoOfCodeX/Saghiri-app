@@ -5,10 +5,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -18,16 +15,19 @@ import java.util.List;
 
 @Entity
 @Table(name = "vaccines")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Vaccine {
 
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "vaccine_id")
+    @EqualsAndHashCode.Include
     private Long id;
 
     @NotBlank(message = "Vaccine name is required")
@@ -47,21 +47,26 @@ public class Vaccine {
     private int requiredDoses;
 
 
-    @CreationTimestamp
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
-    @Column(name = "updated_at")
-    private LocalDateTime updatedAt;
+
+
+    //العمر الموصى به للتلقيح  لتسهيل حساب عمر الطفل و المقارنة نحتاجه بعدين في ربط العمر باللقاح المناسب
+    @NotNull(message = "Recommended age in months is required")
+    @Min(value = 0)
+    @Column(name = "recommended_age_months", nullable = false)
+    private Integer recommendedAgeMonths;
+
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+    }
 
 
 
-    //mmmmmmm
-
-
-    @OneToMany(mappedBy = "vaccine", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<VaccineSchedule> vaccineSchedules;
 
 }
 

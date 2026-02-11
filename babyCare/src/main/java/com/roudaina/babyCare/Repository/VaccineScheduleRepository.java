@@ -19,20 +19,19 @@ public interface VaccineScheduleRepository extends JpaRepository<VaccineSchedule
     Optional<VaccineSchedule> findByVaccineId(Long vaccineId);
 
     Optional<VaccineSchedule> findByStatus(VaccineStatus status);
-
     @Query("SELECT vs FROM VaccineSchedule vs WHERE vs.baby.id = :babyId AND vs.status = :status")
-    List<VaccineSchedule> findByBabyIdAndStatus(@Param("babyId") Long babyId,
+    List<VaccineSchedule>findByBabyIdAndStatus(@Param("babyId") Long babyId,
                                                 @Param("status") VaccineStatus status);
 
     @Query("SELECT vs FROM VaccineSchedule vs WHERE vs.scheduleDate BETWEEN :startDate AND :endDate")
-    List<VaccineSchedule> findByScheduleDateBetween(@Param("startDate") LocalDate startDate,
+    List<VaccineSchedule>findByScheduleDateBetween(@Param("startDate") LocalDate startDate,
                                                     @Param("endDate") LocalDate endDate);
 
     @Query("SELECT vs FROM VaccineSchedule vs WHERE vs.scheduleDate <= :date AND vs.status = 'PENDING'")
-    List<VaccineSchedule> findOverdueVaccines(@Param("date") LocalDate date);
+    List<VaccineSchedule>findOverdueVaccines(@Param("date") LocalDate date);
 
     @Query("SELECT vs FROM VaccineSchedule vs WHERE vs.baby.parent.id = :parentId")
-    List<VaccineSchedule> findByParentId(@Param("parentId") Long parentId);
+    List<VaccineSchedule>findByParentId(@Param("parentId") Long parentId);
 
 
 

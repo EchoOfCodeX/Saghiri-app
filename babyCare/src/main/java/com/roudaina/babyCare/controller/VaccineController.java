@@ -1,6 +1,7 @@
 // VaccineController.java
 package com.roudaina.babyCare.controller;
 
+import com.roudaina.babyCare.Service.VaccineService;
 import com.roudaina.babyCare.DTO.Vaccine.VaccineRequestDTO;
 import com.roudaina.babyCare.DTO.Vaccine.VaccineResponseDTO;
 import jakarta.validation.Valid;
@@ -18,7 +19,7 @@ public class VaccineController {
 
     private final VaccineService vaccineService;
 
-    // 🟢 إنشاء لقاح جديد
+    //  إنشاء لقاح جديد
     @PostMapping
     public ResponseEntity<VaccineResponseDTO> createVaccine(
             @Valid @RequestBody VaccineRequestDTO dto) {
@@ -26,28 +27,28 @@ public class VaccineController {
         return new ResponseEntity<>(created, HttpStatus.CREATED); // 201 Created
     }
 
-    // 🟢 جلب جميع اللقاحات
+    //  جلب جميع اللقاحات
     @GetMapping
     public ResponseEntity<List<VaccineResponseDTO>> getAllVaccines() {
         List<VaccineResponseDTO> vaccines = vaccineService.getAllVaccines();
         return ResponseEntity.ok(vaccines);
     }
 
-    // 🟢 جلب لقاح واحد بالـ ID
+    //  جلب لقاح واحد بالـ ID
     @GetMapping("/{id}")
     public ResponseEntity<VaccineResponseDTO> getVaccineById(@PathVariable Long id) {
         VaccineResponseDTO vaccine = vaccineService.getVaccineById(id);
         return ResponseEntity.ok(vaccine);
     }
 
-    // 🟢 البحث عن لقاح بالاسم
+    //  البحث عن لقاح بالاسم
     @GetMapping("/search")
     public ResponseEntity<List<VaccineResponseDTO>> searchVaccinesByName(@RequestParam String name) {
         List<VaccineResponseDTO> vaccines = vaccineService.searchVaccinesByName(name);
         return ResponseEntity.ok(vaccines);
     }
 
-    // 🟢 تعديل لقاح
+    //  تعديل لقاح
     @PutMapping("/{id}")
     public ResponseEntity<VaccineResponseDTO> updateVaccine(
             @PathVariable Long id,
@@ -56,7 +57,7 @@ public class VaccineController {
         return ResponseEntity.ok(updated);
     }
 
-    // 🟢 حذف لقاح
+    //  حذف لقاح
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteVaccine(@PathVariable Long id) {
         vaccineService.deleteVaccine(id);

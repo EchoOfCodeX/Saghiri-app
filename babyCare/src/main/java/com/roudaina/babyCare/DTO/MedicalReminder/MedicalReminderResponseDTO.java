@@ -18,7 +18,7 @@ import java.time.LocalDateTime;
 @Builder
 public class MedicalReminderResponseDTO {
 
-    private Long reminderId;
+    private Long id;
     private ReminderType reminderType;
     private String title;
     private LocalDateTime reminderDate;
@@ -26,7 +26,7 @@ public class MedicalReminderResponseDTO {
     private ReminderStatus status;
     private Boolean isRecurring;
     private RecurrencePattern recurrencePattern;
-    private String babyName;
+   // private String babyName;
     private Long babyId;
   //  private Integer hoursUntilReminder; // for upcoming reminders
     private LocalDateTime createdAt;

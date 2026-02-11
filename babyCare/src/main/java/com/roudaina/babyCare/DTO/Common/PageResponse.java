@@ -1,16 +1,16 @@
 package com.roudaina.babyCare.DTO.Common;
 import lombok.*;
 
+import java.util.List;
+
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Setter
-@Getter
 public class PageResponse<T> {
 
 
-    private java.util.List<T> content;
+    private List<T> content;
     private int pageNumber;
     private int pageSize;
     private long totalElements;

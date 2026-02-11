@@ -14,12 +14,11 @@ import java.util.List;
 public class ParentResponseDTO {
 
 
-    private Long parentId;
+    private Long id;
     private String name;
    // private String username;
     private String email;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private List<BabyResponseDTO> babies;//اذي زدتها في خال اني اريدعرض جميع الاطفال الخاصين بالاب
 
 }

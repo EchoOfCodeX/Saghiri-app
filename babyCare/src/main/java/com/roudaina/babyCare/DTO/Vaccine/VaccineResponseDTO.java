@@ -15,9 +15,9 @@ import java.util.List;
 public class VaccineResponseDTO {
 
 
-    private Long vaccineId;
+    private Long id;
 
-    private String vaccineName;
+    private String name;
 
     private String description;
 
@@ -25,8 +25,8 @@ public class VaccineResponseDTO {
 
     private LocalDateTime createdAt;
 
-    private LocalDateTime updatedAt;
 
-    private List<VaccineScheduleResponseDTO> vaccineSchedules; // هنا ترجع المواعيد
+///
+    private Integer recommendedAgeMonths;
 
 }

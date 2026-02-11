@@ -17,8 +17,9 @@ import java.util.List;
 @Builder
 public class BabyResponseDTO {
 
-    private Long babyId;
-    private String babyName;
+    private Long id;
+    private String firstName;
+    private String lastName;
     private Gender gender;
     private LocalDate birthDate;
 
@@ -26,20 +27,24 @@ public class BabyResponseDTO {
     private LocalDateTime updatedAt;
 
 
-
     // Parent information
     private Long parentId;
-    private String parentName;
-    private String email;
+  //  private String parentName;
+    //private String email;
 
     // Calculated fields
     private Integer ageInMonths;
     private Integer ageInDays;
     private String ageDescription;
-    // ......................................هاذو نحتاج نضيفهم باش نعرض درجة حراري الطفل وووو
 
-    private List<HealthRecordResponseDTO> healthRecords;
-    private List<VaccineScheduleResponseDTO> vaccineSchedules;
-    private List<MedicalReminderResponseDTO> medicalReminders;
+    private Double latestTemperature;  // آخر قراءة حرارة محفوظة (إذا موجودة)
+    private Integer latestHeartRate;   // آخر قراءة نبض محفوظة (إذا موجودة)
+    private LocalDateTime lastRecordedAt; // وقت آخر تسجيل
+
+    private Integer totalHealthRecords;   // عدد السجلات
+    private String lastCheckupDate;       // تاريخ آخر فحص
+    private Integer totalVaccines;       // إجمالي اللقاحات
+    private Integer completedVaccines;   // المكتملة
+    private Integer overdueVaccines;     // المتأخرة
+    private Integer activeReminders;     // عدد التذكيرات النشط}
 }
-

@@ -17,16 +17,16 @@ public class HealthRecordUpdateDTO {
 
 
     @NotNull(message = "تاريخ السجل مطلوب")
-    private LocalDateTime recordDate;
+    private LocalDateTime recordedAt;
 
 
     @DecimalMin(value = "30.0", message = "Temperature must be greater than 30°C")
     @DecimalMax(value = "45.0", message = "Temperature must be less than 45°C")
-    private TemperatureStatus temperature;
+    private Double temperature;
 
     @Min(value = 50, message = "Heart rate must be greater than 50")
     @Max(value = 200, message = "Heart rate must be less than 200")
-    private HeartRateStatus heartRate;
+    private Integer heartRate;
 
     //اختيارية
     @Size(max = 1000, message = "Notes must be less than 1000 characters")

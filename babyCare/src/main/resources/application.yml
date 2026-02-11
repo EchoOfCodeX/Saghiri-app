@@ -6,8 +6,8 @@ spring:
   # Database Configuration
   datasource:
     url: jdbc:postgresql://localhost:5432/BabyCare
-    username: ${DB_PASSWORD:postgresql}
-    password: ${DB_PASSWORD:postgresql}
+    username: Postgres
+    password: Postgresql
     driver-class-name: org.postgresql.Driver
 
     #############

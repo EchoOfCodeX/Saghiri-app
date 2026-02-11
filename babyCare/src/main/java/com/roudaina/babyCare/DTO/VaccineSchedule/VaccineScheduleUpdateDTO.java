@@ -28,6 +28,8 @@ public class VaccineScheduleUpdateDTO {
     @Size(max = 1000, message = "Notes must be less than 1000 characters")
     private String notes;
 
+    private LocalDate scheduledDate;
+
 
 
 }

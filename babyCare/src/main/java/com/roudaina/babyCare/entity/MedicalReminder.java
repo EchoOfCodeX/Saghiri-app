@@ -16,7 +16,9 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "medical_reminders")
-@Data
+@Getter
+@Setter
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -24,8 +26,9 @@ public class MedicalReminder {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name="reminder-id")
-    private long id;
+    @Column(name="reminder_id")
+    @EqualsAndHashCode.Include
+    private Long id;
 
 
     @NotNull(message = "Reminder type is required")
@@ -65,19 +68,31 @@ public class MedicalReminder {
     @Column(name = "recurrence_pattern")
     private RecurrencePattern recurrencePattern;
 
-    @CreationTimestamp
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
+
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
 
-    //MMMM
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "baby_id", nullable = false)
-    @ToString.Exclude
-    private Baby baby;
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+
+    //realtionship jpa
+    @NotNull(message = "Baby ID is required")
+    @Column(name = "baby_id", nullable = false)
+    private Long babyId;
+
+
 
 }

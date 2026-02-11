@@ -4,40 +4,41 @@ import com.roudaina.babyCare.Enum.Gender;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.List;
 @Entity
 @Getter
 @Setter
-@Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @Table(name = "babies")
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class Baby {
      @Id
      @Column(name = "baby_id")
      @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+     @EqualsAndHashCode.Include
+    private Long id;
 
 
 
     @NotBlank(message = "Childs name is required")
-    @Size(max = 100, message = "Name must be less than 100 characters")
-    @Column(name = "name", nullable = false, length = 100)
-    private String name;
+    @Size(max = 100, message = "first Name must be less than 100 characters")
+    @Column(name = "first_name", nullable = false, length = 100)
+    private String firstName;
 
+
+
+    @NotBlank(message = "Childs name is required")
+    @Size(max = 100, message = "last Name must be less than 100 characters")
+    @Column(name = "last_name", nullable = false, length = 100)
+    private String lastName;
 
     @NotNull(message = "Gender is required")
     @Enumerated(EnumType.STRING)
     @Column(name = "gender", nullable = false)
     private Gender gender;
-
-
 
 
     @NotNull(message = "Date of birth is required")
@@ -46,35 +47,28 @@ public class Baby {
     private LocalDate birthDate;
 
 
-    @CreationTimestamp
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 
 
-    //mmmmmmmm
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "parent_id", nullable = false)
-    @ToString.Exclude
-    private Parent parent;
-
-    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @ToString.Exclude
-    private List<HealthRecord> healthRecords;
-
-    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @ToString.Exclude
-    private List<VaccineSchedule> vaccineSchedules;
-
-    @OneToMany(mappedBy = "baby", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @ToString.Exclude
-    private List<MedicalReminder> medicalReminders;
-
-
-
+    //jpa relationships
+    @NotNull(message = "Parent ID is required")
+    @Column(name = "parent_id", nullable = false)
+    private Long parentId;
 
 }

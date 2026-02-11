@@ -10,23 +10,23 @@ import lombok.*;
 
 import java.time.LocalDateTime;
 
-@Getter
-@Setter
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class HealthRecordResponseDTO {
 
 
-    private Long recordId;
-    private LocalDateTime recordDate;
+    private Long id;
+    private LocalDateTime recordedAt;
     private Double temperature;
     private Integer heartRate;
+    private String healthAlert;
     private String notes;
-    private String  babyName;
+   // private String  babyName;
     private Long babyId;
     private TemperatureStatus temperatureStatus; // Normal, High, Low
     private HeartRateStatus heartRateStatus;   // Normal, High, Low
     private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
+   // private LocalDateTime updatedAt;
 }

@@ -15,12 +15,12 @@ public interface ParentRepository extends JpaRepository<Parent, Long> {
 
     boolean existsByEmail(String email);
 
-    Optional<Parent> findByEmail(String email);
+    Optional<Parent>findByEmail(String email);
     @Query("SELECT p FROM Parent p WHERE p.name LIKE %:name%")
-    List<Parent> findByNameContaining(@Param("name") String name);
+    List<Parent>findByNameContaining(@Param("name") String name);
 
     @Query("SELECT p FROM Parent p LEFT JOIN FETCH p.babies WHERE p.id = :id")
-    Optional<Parent> findByIdWithBabies(@Param("id") Long id);
+    Optional<Parent>findByIdWithBabies(@Param("id") Long id);
 
 }
 

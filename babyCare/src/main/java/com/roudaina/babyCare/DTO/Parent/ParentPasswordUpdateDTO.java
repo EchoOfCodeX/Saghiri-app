@@ -18,28 +18,6 @@ public class ParentPasswordUpdateDTO {
     @Size(min = 6, message = "New password must be at least 6 characters long")
     private String newPassword;
 
-
-
-    //هاذي راح نضيفها فقط لحل المشكل الموجود في parent service
-
-    public String getNewPassword() {
-        return newPassword;
-    }
-
-    public void setNewPassword(String newPassword) {
-        this.newPassword = newPassword;
-    }
-
-
-   public String getOldPassword(){
-        return oldPassword;
-    }
-    //هنا حبيت نضيف oldpassword
-
-
-
-    public void getnewPassword(){
-        return newPassword;
-    }
-
+    @NotBlank(message = "Confirm password is required")
+    private String confirmNewPassword;
 }

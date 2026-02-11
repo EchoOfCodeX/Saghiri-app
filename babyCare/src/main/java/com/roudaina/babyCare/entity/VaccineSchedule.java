@@ -6,35 +6,36 @@ import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Data
+@Getter
+@Setter
 @Table(name = "vaccine_schedules")
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class VaccineSchedule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
      @Column(name = "schedule_id")
-    private long id;
+    @EqualsAndHashCode.Include
+    private Long id;
 
     @NotNull(message = "Appointment date is required")
     @Future(message = "Appointment date must be in the future")
     @Column(name = "scheduled_date", nullable = false)
-    private LocalDateTime ScheduledDate;
+    private LocalDate scheduledDate;
 
-
-    @NotNull(message = "Vaccine status is required")
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
-    private VaccineStatus status;
-
+@NotNull(message = "Status is required")
+@Enumerated(EnumType.STRING)
+@Column(name = "status", nullable = false)
+@Builder.Default
+private VaccineStatus status = VaccineStatus.SCHEDULED;
 
     @Column(name = "administered_date")
     private LocalDate administeredDate;
@@ -43,26 +44,33 @@ public class VaccineSchedule {
     @Column(name = "notes", columnDefinition = "TEXT")
     private String notes;
 
-    @CreationTimestamp
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
-    @UpdateTimestamp
+
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
 
-  //mmmmmm
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "baby_id", nullable = false)
-    @ToString.Exclude
-    private Baby baby;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "vaccine_id", nullable = false)
-    @ToString.Exclude
-    private Vaccine vaccine;
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
 
 
+    //relationship jpa
+    @NotNull(message = "Baby ID is required")
+    @Column(name = "baby_id", nullable = false)
+    private Long babyId;
+
+    @NotNull(message = "Vaccine ID is required")
+    @Column(name = "vaccine_id", nullable = false)
+    private Long vaccineId;
 }

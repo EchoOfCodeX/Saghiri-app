@@ -18,7 +18,7 @@ public interface BabyRepository extends JpaRepository<Baby, Long> {
 
     Optional<Baby> findByParentId(Long parentId);
 
-
+    long countByParentId(Long parentId);
     Optional<Baby> findByGender(Gender gender);
 
     @Query("SELECT b FROM Baby b WHERE b.birthDate BETWEEN :startDate AND :endDate")

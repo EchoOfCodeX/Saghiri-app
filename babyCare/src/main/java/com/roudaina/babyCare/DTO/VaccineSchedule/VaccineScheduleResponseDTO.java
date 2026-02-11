@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 public class VaccineScheduleResponseDTO {
 
 
-    private Long scheduleId;
+    private Long id;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate scheduledDate;
@@ -30,11 +30,13 @@ public class VaccineScheduleResponseDTO {
     private VaccineStatus status;
     private String notes;
 
-    private String babyName;
+   // private String babyName;
     private Long babyId;
 
-    private String vaccineName;
+  //  private String vaccineName;
     private Long vaccineId;
+    private Integer recommendedAgeMonths;
+
 
     private Integer daysOverdue; // Computed field for overdue schedules
 
@@ -43,6 +45,11 @@ public class VaccineScheduleResponseDTO {
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
+///
+    private Integer totalVaccines;
+    private Integer completedVaccines;
+    private Integer pendingVaccines;
+    private Integer overdueVaccines;
 
 
 }

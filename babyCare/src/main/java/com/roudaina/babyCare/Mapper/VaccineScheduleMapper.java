@@ -25,7 +25,7 @@ public interface VaccineScheduleMapper {
 
         // هنا نضع method الافتراضية للقيمة الافتراضية للـ Enum
         default VaccineStatus mapDefaultStatus() {
-                return VaccineStatus.PENDING;
+                return VaccineStatus.SCHEDULED;
         }
 
 
@@ -33,9 +33,9 @@ public interface VaccineScheduleMapper {
 
         // RequestDTO -> Entity
         @Mapping(target = "id", ignore = true)
-        @Mapping(target = "baby.id", source = "babyId")
-        @Mapping(target = "vaccine.id", source = "vaccineId")
-        @Mapping(source = "scheduledDate", target = "ScheduledDate")
+      //  @Mapping(target = "baby.id", source = "babyId")
+       // @Mapping(target = "vaccine.id", source = "vaccineId")
+      //  @Mapping(source = "scheduledDate", target = "ScheduledDate")
         @Mapping(target = "createdAt", ignore = true)
         @Mapping(target = "updatedAt", ignore = true)
         @Mapping(target = "status", expression = "java(mapDefaultStatus())")// قيمة افتراضية عند الإنشاء
@@ -44,11 +44,16 @@ public interface VaccineScheduleMapper {
         VaccineSchedule toEntity(VaccineScheduleRequestDTO dto);
 
         // Entity -> ResponseDTO
-        @Mapping(target = "scheduleId", source = "id")
-        @Mapping(target = "babyId", source = "baby.id")
-        @Mapping(target = "babyName", source = "baby.name")
-        @Mapping(target = "vaccineId", source = "vaccine.id")
-        @Mapping(target = "vaccineName", source = "vaccine.name")
+      //  @Mapping(target = "scheduleId", source = "id")
+      //  @Mapping(target = "babyId", source = "baby.id")
+     //   @Mapping(target = "babyName", source = "baby.name")
+      //  @Mapping(target = "vaccineId", source = "vaccine.id")
+       // @Mapping(target = "vaccineName", source = "vaccine.name")
+        @Mapping(target = "recommendedAgeMonths",ignore = true)
+        @Mapping(target = "totalVaccines",ignore = true)
+        @Mapping(target = "completedVaccines",ignore = true)
+        @Mapping(target = "pendingVaccines",ignore = true)
+        @Mapping(target = "overdueVaccines",ignore = true)
         @Mapping(target = "daysOverdue", expression = "java(calculateDaysOverdue(entity))")
         VaccineScheduleResponseDTO toResponseDTO(VaccineSchedule entity);
 
@@ -56,11 +61,13 @@ public interface VaccineScheduleMapper {
         @Mapping(target = "id", ignore = true)
         @Mapping(target = "createdAt", ignore = true)
         @Mapping(target = "updatedAt", ignore = true)
-        @Mapping(target = "baby", ignore = true)
-        @Mapping(target = "vaccine", ignore = true)
+        //@Mapping(target = "baby", ignore = true)
+       // @Mapping(target = "vaccine", ignore = true)
         @Mapping(source = "status", target = "status")
         @Mapping(source = "administeredDate", target = "administeredDate")
         @Mapping(target = "scheduledDate", ignore = true)
+        @Mapping(target = "babyId",ignore = true)
+        @Mapping(target = "vaccineId",ignore = true)
 
 
 
