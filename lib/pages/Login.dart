@@ -1,6 +1,9 @@
 import 'package:babycare/main.dart';
 import 'package:flutter/material.dart';
 import 'Singup.dart';
+import 'package:provider/provider.dart';
+import 'package:babycare/providers/Babyinfo_provider.dart';
+
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -61,19 +64,20 @@ class _LoginPageState extends State<LoginPage> {
       _isLoading = true;
     });
 
-    // Simulate API call delay
+    // محاكاة تأخير API
     await Future.delayed(const Duration(seconds: 1));
 
     setState(() {
       _isLoading = false;
     });
 
-    final username = _userController.text.trim(); // u = username from input field
+    // 1️⃣ أخذ الـ Provider
+    final babyProvider = Provider.of<BabyInfoProvider>(context, listen: false);
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Welcome, $username! 👶'),
+          content: Text('Welcome, ${babyProvider.childName} 👶'),
           backgroundColor: Colors.teal.shade700,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -81,11 +85,11 @@ class _LoginPageState extends State<LoginPage> {
           ),
         ),
       );
-
-      // Navigate to home page or dashboard
-      // Navigator.pushReplacementNamed(context, '/home');
     }
+
+    // Navigator.pushReplacementNamed(context, '/home');
   }
+
 
   @override
   Widget build(BuildContext context) {

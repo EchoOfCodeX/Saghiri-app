@@ -3,22 +3,14 @@ import 'package:babycare/main.dart';
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:babycare/providers//Reminder_provider.dart';
 
-class Reminder {
-  final String reminname;
-  final String remindescrption;
-  final DateTime date;
-  final Color categoryColor;
-  final String? groupId;
+// نموذج بيانات التذكير
+import 'package:flutter/material.dart';
 
-  Reminder({
-    required this.reminname,
-    required this.remindescrption,
-    required this.date,
-    required this.categoryColor,
-     this.groupId,
-  });
-}
+
+
 
 class ReminderPage extends StatefulWidget {
   const ReminderPage({super.key});
@@ -28,33 +20,10 @@ class ReminderPage extends StatefulWidget {
 }
 
 class _ReminderPageState extends State<ReminderPage> {
-  DateTime _focusedDay = DateTime.now();
-  DateTime? _selectedDay;
+  DateTime _focusedDay = DateTime.now(); // اليوم الذي يظهر في الكالندر
+  DateTime? _selectedDay; // اليوم المحدد من قبل المستخدم
 
-  final List<Reminder> _reminders = [
-    Reminder(
-      reminname: 'DTAP Vaccination (1st dose)',
-      remindescrption: 'Scheduled for 6 months',
-      date: DateTime(2025, 5, 15),
-      categoryColor: BabyCareColors.blueColors,
-
-    ),
-    Reminder(
-      reminname: 'Vitamin D Drops',
-      remindescrption: 'Daily supplement',
-      date: DateTime(2025, 5, 15),
-      categoryColor: BabyCareColors.babypink,
-
-    ),
-    Reminder(
-      reminname: 'Doctor Appointment',
-      remindescrption: 'Checkup',
-      date: DateTime(2025, 5, 20),
-      categoryColor: BabyCareColors.primaryGreen,
-
-    ),
-  ];
-
+  // دالة لإظهار خيارات إضافة التذكير
   void _showAddReminderOptions() {
     showDialog(
       context: context,
@@ -69,25 +38,26 @@ class _ReminderPageState extends State<ReminderPage> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // زر لإضافة موعد عند الطبيب
               ElevatedButton.icon(
                 icon: const Icon(Icons.local_hospital, color: Colors.white),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: BabyCareColors.primaryGreen,
                 ),
                 onPressed: () {
-                  Navigator.pop(context);
+                  Navigator.pop(context); // إغلاق الحوار
                   if (_selectedDay != null) {
-                    setState(() {
-                      _reminders.add(
-                        Reminder(
-                          reminname: "Appointment with a doctor",
-                          remindescrption: "Checkup",
-                          date: _selectedDay!,
-                          categoryColor: BabyCareColors.normalGreen,
-
-                        ),
-                      );
-                    });
+                    // أخذ الـ Provider لإضافة التذكير
+                    final reminderProvider =
+                    Provider.of<ReminderProvider>(context, listen: false);
+                    reminderProvider.addReminder(
+                      Reminder(
+                        reminname: "Appointment with a doctor",
+                        remindescrption: "Checkup",
+                        date: _selectedDay!,
+                        categoryColor: BabyCareColors.normalGreen,
+                      ),
+                    );
                   }
                 },
                 label: const Text(
@@ -96,6 +66,7 @@ class _ReminderPageState extends State<ReminderPage> {
                 ),
               ),
               const SizedBox(height: 12),
+              // زر لإضافة دواء
               ElevatedButton.icon(
                 icon: const Icon(Icons.medical_services, color: Colors.white),
                 style: ElevatedButton.styleFrom(
@@ -103,7 +74,7 @@ class _ReminderPageState extends State<ReminderPage> {
                 ),
                 onPressed: () {
                   Navigator.pop(context);
-                  _showMedicineForm();
+                  _showMedicineForm(); // فتح نموذج إضافة دواء
                 },
                 label: const Text(
                   "Add medication",
@@ -117,10 +88,11 @@ class _ReminderPageState extends State<ReminderPage> {
     );
   }
 
+  // دالة لعرض نموذج إضافة دواء
   void _showMedicineForm() {
-    final TextEditingController nameController = TextEditingController();
-    int selectedDays = 1;
-    List<TimeOfDay> selectedTimes = [];
+    final TextEditingController nameController = TextEditingController(); // اسم الدواء
+    int selectedDays = 1; // عدد الأيام للتكرار
+    List<TimeOfDay> selectedTimes = []; // الأوقات المحددة
 
     showDialog(
       context: context,
@@ -134,9 +106,11 @@ class _ReminderPageState extends State<ReminderPage> {
           ),
           content: StatefulBuilder(
             builder: (context, setDialogState) {
+              // نستخدم StatefulBuilder لتحديث الأوقات داخل الحوار
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  // حقل اسم الدواء
                   TextField(
                     cursorColor: BabyCareColors.babypink,
                     controller: nameController,
@@ -152,6 +126,7 @@ class _ReminderPageState extends State<ReminderPage> {
                     ),
                   ),
                   const SizedBox(height: 10),
+                  // قائمة اختيار عدد الأيام
                   DropdownButton<int>(
                     value: selectedDays,
                     items: List.generate(365, (index) => index + 1).map((e) {
@@ -175,6 +150,7 @@ class _ReminderPageState extends State<ReminderPage> {
                     },
                   ),
                   const SizedBox(height: 10),
+                  // اختيار أوقات الدواء
                   Column(
                     children: [
                       for (var time in selectedTimes)
@@ -194,7 +170,10 @@ class _ReminderPageState extends State<ReminderPage> {
                             });
                           }
                         },
-                        child: const Text(" Add an other time",style: TextStyle(color: BabyCareColors.babypink),),
+                        child: const Text(
+                          " Add an other time",
+                          style: TextStyle(color: BabyCareColors.babypink),
+                        ),
                       ),
                     ],
                   ),
@@ -205,24 +184,24 @@ class _ReminderPageState extends State<ReminderPage> {
           actions: [
             TextButton(
               onPressed: () {
-                if (_selectedDay != null) {
-                  setState(() {
-                    final groupId = UniqueKey().toString();
-                    for (int i = 0; i < selectedDays; i++) {
-                      for (var time in selectedTimes) {
-                        _reminders.add(
-                          Reminder(
-                            reminname: nameController.text,
-                            remindescrption: "at ${time.format(context)}",
-                            date: _selectedDay!.add(Duration(days: i)),
-                            categoryColor: BabyCareColors.babypink  ,
-                            groupId: "groupId",
-
-                          ),
-                        );
-                      }
+                // حفظ التذكير في الـ Provider
+                if (_selectedDay != null && nameController.text.trim().isNotEmpty) {
+                  final reminderProvider =
+                  Provider.of<ReminderProvider>(context, listen: false);
+                  final groupId = UniqueKey().toString(); // لكل دواء معرف مجموعة
+                  for (int i = 0; i < selectedDays; i++) {
+                    for (var time in selectedTimes) {
+                      reminderProvider.addReminder(
+                        Reminder(
+                          reminname: nameController.text,
+                          remindescrption: "at ${time.format(context)}",
+                          date: _selectedDay!.add(Duration(days: i)),
+                          categoryColor: BabyCareColors.babypink,
+                          groupId: groupId,
+                        ),
+                      );
                     }
-                  });
+                  }
                 }
                 Navigator.pop(context);
               },
@@ -239,15 +218,16 @@ class _ReminderPageState extends State<ReminderPage> {
 
   @override
   Widget build(BuildContext context) {
-    final dayReminders = _reminders
+    final reminderProvider = Provider.of<ReminderProvider>(context); // الحصول على التذكيرات من Provider
+    final dayReminders = reminderProvider.reminders
         .where((reminder) => isSameDay(reminder.date, _selectedDay))
-        .toList();
+        .toList(); // التذكيرات الخاصة باليوم المحدد
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
       body: Column(
         children: [
-          // Calendar Section
+          // قسم الكالندر
           Container(
             color: Colors.white,
             child: TableCalendar(
@@ -262,13 +242,9 @@ class _ReminderPageState extends State<ReminderPage> {
                 });
               },
               calendarFormat: CalendarFormat.month,
-              headerStyle: HeaderStyle(
+              headerStyle: const HeaderStyle(
                 formatButtonVisible: false,
                 titleCentered: true,
-                titleTextStyle: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
               ),
               calendarStyle: CalendarStyle(
                 todayDecoration: BoxDecoration(
@@ -281,14 +257,15 @@ class _ReminderPageState extends State<ReminderPage> {
                 ),
               ),
               eventLoader: (day) {
-                return _reminders
+                // اظهار أي تذكير في هذا اليوم على الكالندر
+                return reminderProvider.reminders
                     .where((reminder) => isSameDay(reminder.date, day))
                     .toList();
               },
             ),
           ),
 
-          // Day Review Section
+          // عرض تذكيرات اليوم المحدد
           if (_selectedDay != null)
             Container(
               width: double.infinity,
@@ -303,7 +280,7 @@ class _ReminderPageState extends State<ReminderPage> {
               ),
             ),
 
-          // Reminders List Section
+          // قائمة التذكيرات
           Expanded(
             child: dayReminders.isEmpty
                 ? const Center(
@@ -322,7 +299,7 @@ class _ReminderPageState extends State<ReminderPage> {
           ),
         ],
       ),
-      // Add New Reminder Button
+      // زر إضافة تذكير جديد
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddReminderOptions,
         foregroundColor: BabyCareColors.blueColors,
@@ -332,116 +309,124 @@ class _ReminderPageState extends State<ReminderPage> {
     );
   }
 
+  // كارد التذكير
   Widget _buildReminderCard(Reminder reminder) {
+    final reminderProvider = Provider.of<ReminderProvider>(context, listen: false);
+
     return Container(
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: ListTile(
+        contentPadding: const EdgeInsets.all(16),
+        title: Text(
+          reminder.reminname,
+          style: const TextStyle(
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
+          ),
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const SizedBox(height: 4),
+            Text(
+              reminder.remindescrption,
+              style: TextStyle(
+                color: Colors.grey[600],
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              DateFormat('dd MMM yyyy').format(reminder.date),
+              style: TextStyle(
+                color: Colors.grey[500],
+                fontSize: 12,
+              ),
             ),
           ],
         ),
-        child: ListTile(
-          contentPadding: const EdgeInsets.all(16),
-          title: Text(
-            reminder.reminname,
-            style: const TextStyle(
-              fontWeight: FontWeight.w500,
-              fontSize: 15,
-            ),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 4),
-              Text(
-                reminder.remindescrption,
-                style: TextStyle(
-                  color: Colors.grey[600],
-                  fontSize: 13,
-                ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: reminder.categoryColor.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
               ),
-              const SizedBox(height: 4),
-              Text(
-                DateFormat('dd MMM yyyy').format(reminder.date),
+              child: Text(
+                'Soon',
                 style: TextStyle(
-                  color: Colors.grey[500],
+                  color: reminder.categoryColor,
                   fontSize: 12,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-            ],
-          ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: reminder.categoryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  'Soon',
-                  style: TextStyle(
-                    color: reminder.categoryColor,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.delete, color: Colors.grey, size: 15),
-                onPressed: () {
-                  if (reminder.groupId != null) {
-                    // 🔹 لو كان دواء
-                    showDialog(
-                      context: context,
-                      builder: (ctx) {
-                        return AlertDialog(
-                          title: const Text("Delete Reminder",style: TextStyle(color: Colors.black),),
-                          content: const Text("Do you want to delete this reminder only, or from all days?",style: TextStyle(color: Color(0xFF757575)),),
-                          actions: [
-                            TextButton(
-                              onPressed: () {
-                                // حذف من هذا اليوم فقط
-                                setState(() {
-                                  _reminders.remove(reminder);
-                                });
-                                Navigator.pop(ctx);
-                              },
-                              child: const Text("This day only",style: TextStyle(color: Colors.black),),
+            ),
+            // زر الحذف
+            IconButton(
+              icon: const Icon(Icons.delete, color: Colors.grey, size: 15),
+              onPressed: () {
+                if (reminder.groupId != null) {
+                  // إذا كان دواء متكرر
+                  showDialog(
+                    context: context,
+                    builder: (ctx) {
+                      return AlertDialog(
+                        title: const Text(
+                          "Delete Reminder",
+                          style: TextStyle(color: Colors.black),
+                        ),
+                        content: const Text(
+                          "Do you want to delete this reminder only, or from all days?",
+                          style: TextStyle(color: Color(0xFF757575)),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () {
+                              reminderProvider.removeReminder(reminder);
+                              Navigator.pop(ctx);
+                            },
+                            child: const Text(
+                              "This day only",
+                              style: TextStyle(color: Colors.black),
                             ),
-                            TextButton(
-                              onPressed: () {
-                                // حذف من كل الأيام
-                                setState(() {
-                                  _reminders.removeWhere((r) => r.groupId == reminder.groupId);
-                                });
-                                Navigator.pop(ctx);
-                              },
-                              child: const Text("All days",style: TextStyle(color: Colors.black),),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              if (reminder.groupId != null) {
+                                reminderProvider.removeGroupReminders(reminder.groupId!);
+                              }
+                              Navigator.pop(ctx);
+                            },
+                            child: const Text(
+                              "All days",
+                              style: TextStyle(color: Colors.black),
                             ),
-                          ],
-                        );
-                      },
-                    );
-                  } else {
-                    // 🔹 لو موعد عادي
-                    setState(() {
-                      _reminders.remove(reminder);
-                    });
-                  }
-                },
-              ),
-            ],
-          ),
-        )
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                } else {
+                  reminderProvider.removeReminder(reminder);
+                }
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

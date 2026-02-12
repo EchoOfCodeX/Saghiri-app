@@ -6,8 +6,10 @@ import 'package:babycare/pages/Login.dart';
 import 'package:babycare/pages/History.dart';
 import 'package:babycare/pages/Reminder.dart';
 import 'package:babycare/pages/Settings.dart';
-import 'dart:ui';
+import 'package:provider/provider.dart'; //
+import 'package:babycare/providers/Babyinfo_provider.dart'; //
 
+import 'dart:ui';
 import 'package:flutter/rendering.dart';
 
 class BabyCareColors{
@@ -16,20 +18,28 @@ class BabyCareColors{
   static const Color secondGreen =Color(0xff004d40);
   // status colors
   static const Color dangerRed =Color(0xffE52020);
-  //Static const Color warningOrange =Color(0xffF97A00);
   static const Color normalGreen = Color(0xff4CAF50);
-  //static const Color lowBlue= Color(0xff2196F3);
   // colors of containers of temp,beatheart,birth
-static const Color blueColors =Color(0xff6db3ec);
-static const Color containersColors =Color(0xffcae7fc);
-static const Color reminderColors =Color(0xffe7fcca);
-static const Color babypink =Color(0xfffccae7);
+  static const Color blueColors =Color(0xff6db3ec);
+  static const Color containersColors =Color(0xffcae7fc);
+  static const Color reminderColors =Color(0xffe7fcca);
+  static const Color babypink =Color(0xfffccae7);
 }
+
 void main() {
-  runApp(MyApp ());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => BabyInfoProvider()), // ✅ إضافة Provider هنا
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
+  const MyApp({super.key}); // ي cons
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -38,15 +48,14 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: Welcome(), // الصفحة الرئيسية عند فتflutter doctor
-// التطبيق
+      home: Welcome(), // الصفحة الرئيسية عند فتح التطبيق
       routes: {
-        "Home": (context) => Home(),
-        "Signup": (context) => SignUpPage(),
-        "Login": (context) => LoginPage(),
-        "Reminder": (context) => ReminderPage(),
-        "Settings": (context) => Setting(),
-        "History": (context) => History(),
+        "Home": (context) => const Home(),
+        "Signup": (context) => const SignUpPage(),
+        "Login": (context) => const LoginPage(),
+        "Reminder": (context) => const ReminderPage(),
+        "Settings": (context) => const Setting(),
+        "History": (context) => const History(),
       },
     );
   }
