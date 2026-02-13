@@ -2,8 +2,8 @@ import 'package:babycare/main.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-Color tempStatus(double k) {
-  if (k >= 36.5 && k <= 37.5) {
+Color tempStatus(double temp) {
+  if (temp >= 36.5 && temp <= 37.5) {
     return BabyCareColors.normalGreen;
   } else {
     return BabyCareColors.dangerRed ;

@@ -7,6 +7,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
 import '../functions.dart';
 import 'package:babycare/providers/Health_provider.dart';
+import 'package:babycare/providers/auth_provider.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -16,14 +17,16 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  String firstName = "John";
-  String lastName = "Doe";
   int ageYear = 3;
   int ageMonth = 5;
   int _currentIndex = 0;
 
   @override
   Widget build(BuildContext context) {
+    // ✅ Read username from AuthProvider
+    final auth = context.watch<AuthProvider>();
+    final username = auth.userName ?? 'Guest';
+
     Widget currentPage;
     if (_currentIndex == 0) {
       currentPage = const HomeContent();
@@ -54,8 +57,9 @@ class _HomeState extends State<Home> {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            // ✅ Display username from AuthProvider
             Text(
-              "$firstName $lastName",
+              username,
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
@@ -73,6 +77,17 @@ class _HomeState extends State<Home> {
             ),
           ],
         ),
+        // ✅ Logout action button
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.logout, color: BabyCareColors.secondGreen),
+            tooltip: 'Logout',
+            onPressed: () {
+              context.read<AuthProvider>().logout();
+              Navigator.pushReplacementNamed(context, '/login');
+            },
+          ),
+        ],
       ),
       body: currentPage,
       bottomNavigationBar: Container(
@@ -200,7 +215,8 @@ class HomeContent extends StatelessWidget {
   }
 
   // Widget to build each vital sign card
-  Widget _buildCard(BuildContext context, String title, String value, IconData icon, Color colorStat) {
+  Widget _buildCard(BuildContext context, String title, String value,
+      IconData icon, Color colorStat) {
     return Container(
       width: MediaQuery.of(context).size.width * 0.45,
       height: MediaQuery.of(context).size.height * 0.14,
@@ -237,7 +253,8 @@ class HomeContent extends StatelessWidget {
             children: [
               Text(
                 value,
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                    fontSize: 24, fontWeight: FontWeight.bold),
               ),
               const SizedBox(width: 7),
               Icon(Icons.check_circle, color: colorStat, size: 28),
@@ -286,7 +303,8 @@ Widget _buildReminder(ReminderModel reminder) {
           children: [
             Text(
               reminder.title,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
@@ -296,14 +314,16 @@ Widget _buildReminder(ReminderModel reminder) {
           ],
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding:
+          const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
             color: BabyCareColors.babypink,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
             reminder.type,
-            style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.bold),
           ),
         ),
       ],
@@ -314,6 +334,10 @@ Widget _buildReminder(ReminderModel reminder) {
 // Sample reminders
 List<ReminderModel> reminders = [
   ReminderModel(title: "Give Vitamin", subtitle: "At 9:00 AM", type: "Health"),
-  ReminderModel(title: "Doctor Appointment", subtitle: "Tomorrow 4:00 PM", type: "Checkup"),
-  ReminderModel(title: "Doctor Appointment", subtitle: " 4:00 PM", type: "doctor"),
+  ReminderModel(
+      title: "Doctor Appointment",
+      subtitle: "Tomorrow 4:00 PM",
+      type: "Checkup"),
+  ReminderModel(
+      title: "Doctor Appointment", subtitle: " 4:00 PM", type: "doctor"),
 ];
