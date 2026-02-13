@@ -1,16 +1,9 @@
-
 import 'package:babycare/main.dart';
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:babycare/providers//Reminder_provider.dart';
-
-// نموذج بيانات التذكير
-import 'package:flutter/material.dart';
-
-
-
+import 'package:babycare/providers/Reminder_provider.dart';
 
 class ReminderPage extends StatefulWidget {
   const ReminderPage({super.key});
@@ -20,10 +13,9 @@ class ReminderPage extends StatefulWidget {
 }
 
 class _ReminderPageState extends State<ReminderPage> {
-  DateTime _focusedDay = DateTime.now(); // اليوم الذي يظهر في الكالندر
-  DateTime? _selectedDay; // اليوم المحدد من قبل المستخدم
+  DateTime _focusedDay = DateTime.now();
+  DateTime? _selectedDay = DateTime.now();
 
-  // دالة لإظهار خيارات إضافة التذكير
   void _showAddReminderOptions() {
     showDialog(
       context: context,
@@ -38,18 +30,15 @@ class _ReminderPageState extends State<ReminderPage> {
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // زر لإضافة موعد عند الطبيب
               ElevatedButton.icon(
                 icon: const Icon(Icons.local_hospital, color: Colors.white),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: BabyCareColors.primaryGreen,
                 ),
                 onPressed: () {
-                  Navigator.pop(context); // إغلاق الحوار
+                  Navigator.pop(context);
                   if (_selectedDay != null) {
-                    // أخذ الـ Provider لإضافة التذكير
-                    final reminderProvider =
-                    Provider.of<ReminderProvider>(context, listen: false);
+                    final reminderProvider = Provider.of<ReminderProvider>(context, listen: false);
                     reminderProvider.addReminder(
                       Reminder(
                         reminname: "Appointment with a doctor",
@@ -66,7 +55,6 @@ class _ReminderPageState extends State<ReminderPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              // زر لإضافة دواء
               ElevatedButton.icon(
                 icon: const Icon(Icons.medical_services, color: Colors.white),
                 style: ElevatedButton.styleFrom(
@@ -74,7 +62,7 @@ class _ReminderPageState extends State<ReminderPage> {
                 ),
                 onPressed: () {
                   Navigator.pop(context);
-                  _showMedicineForm(); // فتح نموذج إضافة دواء
+                  _showMedicineForm();
                 },
                 label: const Text(
                   "Add medication",
@@ -88,11 +76,10 @@ class _ReminderPageState extends State<ReminderPage> {
     );
   }
 
-  // دالة لعرض نموذج إضافة دواء
   void _showMedicineForm() {
-    final TextEditingController nameController = TextEditingController(); // اسم الدواء
-    int selectedDays = 1; // عدد الأيام للتكرار
-    List<TimeOfDay> selectedTimes = []; // الأوقات المحددة
+    final TextEditingController nameController = TextEditingController();
+    int selectedDays = 1;
+    List<TimeOfDay> selectedTimes = [];
 
     showDialog(
       context: context,
@@ -106,11 +93,9 @@ class _ReminderPageState extends State<ReminderPage> {
           ),
           content: StatefulBuilder(
             builder: (context, setDialogState) {
-              // نستخدم StatefulBuilder لتحديث الأوقات داخل الحوار
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // حقل اسم الدواء
                   TextField(
                     cursorColor: BabyCareColors.babypink,
                     controller: nameController,
@@ -126,7 +111,6 @@ class _ReminderPageState extends State<ReminderPage> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  // قائمة اختيار عدد الأيام
                   DropdownButton<int>(
                     value: selectedDays,
                     items: List.generate(365, (index) => index + 1).map((e) {
@@ -150,7 +134,6 @@ class _ReminderPageState extends State<ReminderPage> {
                     },
                   ),
                   const SizedBox(height: 10),
-                  // اختيار أوقات الدواء
                   Column(
                     children: [
                       for (var time in selectedTimes)
@@ -171,7 +154,7 @@ class _ReminderPageState extends State<ReminderPage> {
                           }
                         },
                         child: const Text(
-                          " Add an other time",
+                          " Add another time",
                           style: TextStyle(color: BabyCareColors.babypink),
                         ),
                       ),
@@ -184,18 +167,22 @@ class _ReminderPageState extends State<ReminderPage> {
           actions: [
             TextButton(
               onPressed: () {
-                // حفظ التذكير في الـ Provider
                 if (_selectedDay != null && nameController.text.trim().isNotEmpty) {
-                  final reminderProvider =
-                  Provider.of<ReminderProvider>(context, listen: false);
-                  final groupId = UniqueKey().toString(); // لكل دواء معرف مجموعة
+                  final reminderProvider = Provider.of<ReminderProvider>(context, listen: false);
+                  final groupId = UniqueKey().toString();
                   for (int i = 0; i < selectedDays; i++) {
                     for (var time in selectedTimes) {
+                      // Combine selected day with the specific time
+                      final scheduledDate = DateTime(
+                          _selectedDay!.year, _selectedDay!.month, _selectedDay!.day,
+                          time.hour, time.minute
+                      ).add(Duration(days: i));
+
                       reminderProvider.addReminder(
                         Reminder(
                           reminname: nameController.text,
                           remindescrption: "at ${time.format(context)}",
-                          date: _selectedDay!.add(Duration(days: i)),
+                          date: scheduledDate,
                           categoryColor: BabyCareColors.babypink,
                           groupId: groupId,
                         ),
@@ -218,16 +205,15 @@ class _ReminderPageState extends State<ReminderPage> {
 
   @override
   Widget build(BuildContext context) {
-    final reminderProvider = Provider.of<ReminderProvider>(context); // الحصول على التذكيرات من Provider
+    final reminderProvider = Provider.of<ReminderProvider>(context);
     final dayReminders = reminderProvider.reminders
         .where((reminder) => isSameDay(reminder.date, _selectedDay))
-        .toList(); // التذكيرات الخاصة باليوم المحدد
+        .toList();
 
     return Scaffold(
       backgroundColor: Colors.grey[50],
       body: Column(
         children: [
-          // قسم الكالندر
           Container(
             color: Colors.white,
             child: TableCalendar(
@@ -257,7 +243,6 @@ class _ReminderPageState extends State<ReminderPage> {
                 ),
               ),
               eventLoader: (day) {
-                // اظهار أي تذكير في هذا اليوم على الكالندر
                 return reminderProvider.reminders
                     .where((reminder) => isSameDay(reminder.date, day))
                     .toList();
@@ -265,7 +250,6 @@ class _ReminderPageState extends State<ReminderPage> {
             ),
           ),
 
-          // عرض تذكيرات اليوم المحدد
           if (_selectedDay != null)
             Container(
               width: double.infinity,
@@ -280,7 +264,6 @@ class _ReminderPageState extends State<ReminderPage> {
               ),
             ),
 
-          // قائمة التذكيرات
           Expanded(
             child: dayReminders.isEmpty
                 ? const Center(
@@ -299,7 +282,6 @@ class _ReminderPageState extends State<ReminderPage> {
           ),
         ],
       ),
-      // زر إضافة تذكير جديد
       floatingActionButton: FloatingActionButton(
         onPressed: _showAddReminderOptions,
         foregroundColor: BabyCareColors.blueColors,
@@ -309,7 +291,6 @@ class _ReminderPageState extends State<ReminderPage> {
     );
   }
 
-  // كارد التذكير
   Widget _buildReminderCard(Reminder reminder) {
     final reminderProvider = Provider.of<ReminderProvider>(context, listen: false);
 
@@ -374,12 +355,10 @@ class _ReminderPageState extends State<ReminderPage> {
                 ),
               ),
             ),
-            // زر الحذف
             IconButton(
               icon: const Icon(Icons.delete, color: Colors.grey, size: 15),
               onPressed: () {
                 if (reminder.groupId != null) {
-                  // إذا كان دواء متكرر
                   showDialog(
                     context: context,
                     builder: (ctx) {
