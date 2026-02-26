@@ -1,8 +1,6 @@
 import 'package:babycare/main.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'Singup.dart';
-import 'package:babycare/providers/auth_provider.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -70,15 +68,9 @@ class _LoginPageState extends State<LoginPage> {
       _isLoading = false;
     });
 
-    final username = _userController.text.trim();
+    final username = _userController.text.trim(); // u = username from input field
 
     if (mounted) {
-      // ✅ Save username and token in AuthProvider
-      context.read<AuthProvider>().login(
-        username: username,
-        token: 'mock_token_${username}_${DateTime.now().millisecondsSinceEpoch}',
-      );
-
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Welcome, $username! 👶'),
@@ -90,8 +82,8 @@ class _LoginPageState extends State<LoginPage> {
         ),
       );
 
-      // ✅ Navigate to home page and remove login from the back stack
-      Navigator.pushReplacementNamed(context, '/home');
+      // Navigate to home page or dashboard
+      // Navigator.pushReplacementNamed(context, '/home');
     }
   }
 
@@ -100,7 +92,7 @@ class _LoginPageState extends State<LoginPage> {
     final mq = MediaQuery.of(context);
 
     return Scaffold(
-      backgroundColor: BabyCareColors.primaryGreen,
+      backgroundColor:BabyCareColors.primaryGreen ,
       body: Container(
         decoration: const BoxDecoration(
           image: DecorationImage(
