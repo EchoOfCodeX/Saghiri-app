@@ -86,3 +86,12 @@ int convertAgeTextToMonths(String ageText) {
   return years * 12 + months;
 }
 
+String ageDisplay(int ageYear, int ageMonth) {
+  if (ageYear == 0) {
+    return "$ageMonth month(s)";
+  } else if (ageMonth == 0) {
+    return "$ageYear year(s)";
+  } else {
+    return "$ageYear year(s) and $ageMonth month(s)";
+  }
+}

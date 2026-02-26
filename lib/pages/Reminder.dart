@@ -44,7 +44,7 @@ class _ReminderPageState extends State<ReminderPage> {
                         reminname: "Appointment with a doctor",
                         remindescrption: "Checkup",
                         date: _selectedDay!,
-                        categoryColor: BabyCareColors.normalGreen,
+                        categoryColor: BabyCareColors.secondGreen,
                       ),
                     );
                   }
