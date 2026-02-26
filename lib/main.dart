@@ -10,6 +10,8 @@ import 'package:babycare/pages/Settings.dart';
 import 'package:provider/provider.dart';
 import 'package:babycare/providers/Health_provider.dart';
 
+
+// كلاس يحتوي على جميع ألوان التطبيق لتوحيد التصميم في مكان واحد
 class BabyCareColors {
   static const Color primaryGreen = Color(0xFFE0F2E9);
   static const Color secondGreen = Color(0xff004d40);
@@ -21,31 +23,44 @@ class BabyCareColors {
   static const Color babypink = Color(0xfffccae7);
 }
 
+
 void main() {
+
+  // تشغيل التطبيق مع استخدام MultiProvider لإدارة أكثر من حالة
   runApp(
     MultiProvider(
       providers: [
+
+        //  مسؤول عن عمليات تسجيل الدخول وإنشاء الحساب
         ChangeNotifierProvider(create: (_) => AuthProvider()),
+        //  مسؤول عن بيانات صحة الطفل
         ChangeNotifierProvider(create: (_) => Health()),
 
       ],
-      child: MyApp(),
+
+      child: const MyApp(),
     ),
   );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key}); // Add const for best practice
+
+  // استخدام const لتحسين الأداء عند عدم وجود متغيرات قابلة للتغيير
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      // إخفاء شريط Debug في أعلى التطبيق
       debugShowCheckedModeBanner: false,
       title: 'Baby Care App',
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      home: Welcome(), // First page
+      // الصفحة الأولى التي تظهر عند تشغيل التطبيق
+      home: Welcome(),
+
+      // تعريف المسارات للتنقل بين الصفحات باستخدام الاسم
       routes: {
         "Home": (context) => Home(),
         "Signup": (context) => SignUpPage(),

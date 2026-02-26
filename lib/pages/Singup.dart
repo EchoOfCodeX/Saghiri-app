@@ -9,8 +9,10 @@ class SignUpPage extends StatefulWidget {
 }
 
 class _SignUpPageState extends State<SignUpPage> {
+  // مفتاح خاص بالـ Form للتحقق من صحة البيانات المدخلة
   final _formKey = GlobalKey<FormState>();
 
+  // Controllers للتحكم في حقول الإدخال
   final _childNameController = TextEditingController();
   final _childLastNameController = TextEditingController();
   final _emailController = TextEditingController();
@@ -20,7 +22,7 @@ class _SignUpPageState extends State<SignUpPage> {
   final _dayController = TextEditingController(); // For baby's birth day
 
   String? _gender;
-  bool _obscure = true;
+  bool _obscure = true;  // متغير للتحكم في إظهار أو إخفاء كلمة المرور
 
   @override
   // function to see if the information is null or not
@@ -52,6 +54,7 @@ class _SignUpPageState extends State<SignUpPage> {
   }
   // function that organize the age
   String _calculateAge() {
+    // إزالة المسافات من القيم المدخلة
     final yearText = _yearController.text.trim();
     final monthText = _monthController.text.trim();
     final dayText = _dayController.text.trim();
@@ -60,7 +63,7 @@ class _SignUpPageState extends State<SignUpPage> {
       return '';
     }
 
-    try {
+    try {// تحويل النصوص إلى أرقام
       final year = int.parse(yearText);
       final month = int.parse(monthText);
       final day = int.parse(dayText);
@@ -108,6 +111,7 @@ class _SignUpPageState extends State<SignUpPage> {
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            // تحديد الحد الأدنى لارتفاع الصفحة ليغطي الشاشة
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minHeight: mq.size.height - mq.padding.top - mq.padding.bottom,
@@ -138,14 +142,14 @@ class _SignUpPageState extends State<SignUpPage> {
                     Text(
                       'Create your baby\'s profile',
                       style: TextStyle(
-                        color: Colors.teal.shade700,
+                        color: BabyCareColors.secondGreen,
                         fontSize: 16,
                         fontStyle: FontStyle.italic,
                       ),
                     ),
                     const SizedBox(height: 35),
 
-                    // Form
+                    // Form نموذج إدخال البيانات
                     Form(
                       key: _formKey,
                       child: Column(

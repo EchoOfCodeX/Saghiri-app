@@ -12,11 +12,11 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  final _formKey = GlobalKey<FormState>();
+  final _formKey = GlobalKey<FormState>(); // مفتاح النموذج للتحقق من صحة البيانات
   final _userController = TextEditingController();
   final _passController = TextEditingController();
-  bool _obscure = true;
-  bool _isLoading = false;
+  bool _obscure = true;// متغير للتحكم في إظهار/إخفاء كلمة المرور
+  bool _isLoading = false;// متغير لمعرفة هل زر تسجيل الدخول في حالة تحميل
 
   @override
   void dispose() {
@@ -31,7 +31,7 @@ class _LoginPageState extends State<LoginPage> {
     Widget? suffixIcon,
   }) {
     return InputDecoration(
-      prefixIcon: Icon(icon, color: Colors.teal),
+      prefixIcon: Icon(icon, color: Colors.teal),// الأيقونة التي تظهر في بداية الحقل
       suffixIcon: suffixIcon,
       hintText: hint,
       filled: true,
@@ -55,9 +55,9 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
-
+  // دالة معالجة تسجيل الدخول
   Future<void> _handleLogin() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;// التحقق من صحة النموذج قبل المتابعة
 
     setState(() {
       _isLoading = true;
@@ -65,7 +65,7 @@ class _LoginPageState extends State<LoginPage> {
 
     // Simulate API call delay
     await Future.delayed(const Duration(seconds: 1));
-
+    // إيقاف التحميل
     setState(() {
       _isLoading = false;
     });
@@ -73,7 +73,7 @@ class _LoginPageState extends State<LoginPage> {
     final username = _userController.text.trim();
 
     if (mounted) {
-      // ✅ Save username and token in AuthProvider
+      //  Save username and token in AuthProvider
       context.read<AuthProvider>().login(
         username: username,
         token: 'mock_token_${username}_${DateTime.now().millisecondsSinceEpoch}',
@@ -90,7 +90,7 @@ class _LoginPageState extends State<LoginPage> {
         ),
       );
 
-      // ✅ Navigate to home page and remove login from the back stack
+      // الانتقال إلى الصفحة الرئيسية وحذف صفحة تسجيل الدخول من الذاكرة
       Navigator.pushReplacementNamed(context, '/home');
     }
   }
