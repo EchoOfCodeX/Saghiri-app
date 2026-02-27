@@ -1,10 +1,10 @@
-
 import 'package:flutter/material.dart';
 import 'package:babycare/main.dart';
 import 'package:babycare/pages/History.dart';
 import 'package:babycare/pages/Reminder.dart';
 import 'package:babycare/pages/Settings.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:babycare/pages/Ai.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';// استيراد أيقونات FontAwesome
 import 'package:provider/provider.dart';
 import '../functions.dart';
 import 'package:babycare/providers/Health_provider.dart';
@@ -24,10 +24,11 @@ class _HomeState extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
-    // ✅ Read username from AuthProvider
+    // جلب بيانات المستخدم من AuthProvider
     final auth = context.watch<AuthProvider>();
     final username = auth.userName ?? 'Guest';
 
+    // تحديد الصفحة المعروضة حسب الزر المختار
     Widget currentPage;
     if (_currentIndex == 0) {
       currentPage = const HomeContent();
@@ -35,6 +36,8 @@ class _HomeState extends State<Home> {
       currentPage = const ReminderPage();
     } else if (_currentIndex == 2) {
       currentPage = const History();
+    } else if (_currentIndex == 3) {
+      currentPage =  const Ai ();
     } else {
       currentPage = const Setting();
     }
@@ -46,6 +49,7 @@ class _HomeState extends State<Home> {
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(15)),
         ),
+        // صورة الطفل (Avatar)
         leadingWidth: 80,
         leading: const Padding(
           padding: EdgeInsets.all(5.0),
@@ -54,11 +58,11 @@ class _HomeState extends State<Home> {
             backgroundImage: AssetImage('assets/lion-avatar.jpg'),
           ),
         ),
+        // اسم المستخدم وعمر الطفل
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // ✅ Display username from AuthProvider
             Text(
               username,
               style: const TextStyle(
@@ -78,7 +82,7 @@ class _HomeState extends State<Home> {
             ),
           ],
         ),
-        // ✅ Logout action button
+        // زر تسجيل الخروج
         actions: [
           IconButton(
             icon: const Icon(Icons.logout, color: BabyCareColors.secondGreen),
@@ -91,22 +95,17 @@ class _HomeState extends State<Home> {
         ],
       ),
       body: currentPage,
+      // شريط التنقل السفلي
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           border: Border(
-            top: BorderSide(
-              color: Colors.grey.shade400,
-              width: 1.0,
-            ),
+            top: BorderSide(color: Colors.grey.shade400, width: 1.0),
           ),
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
+          // عند الضغط على أيقونة يتم تغيير الصفحة
+          onTap: (index) => setState(() => _currentIndex = index),
           type: BottomNavigationBarType.fixed,
           showSelectedLabels: true,
           showUnselectedLabels: false,
@@ -116,10 +115,11 @@ class _HomeState extends State<Home> {
           selectedItemColor: BabyCareColors.secondGreen,
           unselectedIconTheme: const IconThemeData(size: 22),
           items: const [
-            BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
-            BottomNavigationBarItem(icon: Icon(Icons.alarm), label: "Reminders"),
-            BottomNavigationBarItem(icon: Icon(Icons.history), label: "History"),
-            BottomNavigationBarItem(icon: Icon(Icons.settings), label: "Settings"),
+            BottomNavigationBarItem(icon: Icon(Icons.home),              label: "Home"),
+            BottomNavigationBarItem(icon: Icon(Icons.alarm),             label: "Reminders"),
+            BottomNavigationBarItem(icon: Icon(Icons.history),           label: "History"),
+            BottomNavigationBarItem(icon: Icon(Icons.smart_toy_outlined),label: "AI"),
+            BottomNavigationBarItem(icon: Icon(Icons.settings),          label: "Settings"),
           ],
         ),
       ),
@@ -127,23 +127,57 @@ class _HomeState extends State<Home> {
   }
 }
 
-// Body of home page with Consumer
-class HomeContent extends StatelessWidget {
+// ─── Reminder Model ───────────────────────────────────────────────────────────
+class ReminderModel {
+  final String title;
+  final String subtitle;
+  final String type;
+  bool isDone;                          // ← NEW: tracks completion
+
+  ReminderModel({
+    required this.title,
+    required this.subtitle,
+    required this.type,
+    this.isDone = false,                // starts as not done
+  });
+}
+
+// ─── Sample reminders ─────────────────────────────────────────────────────────
+List<ReminderModel> reminders = [
+  ReminderModel(title: "Give Vitamin",       subtitle: "At 9:00 AM",       type: "Health"),
+  ReminderModel(title: "Doctor Appointment", subtitle: "Tomorrow 4:00 PM", type: "Checkup"),
+  ReminderModel(title: "Doctor Appointment", subtitle: "4:00 PM",          type: "doctor"),
+];
+
+// ─── HomeContent — StatefulWidget to handle checklist taps ───────────────────
+class HomeContent extends StatefulWidget {
   const HomeContent({super.key});
 
   @override
+  State<HomeContent> createState() => _HomeContentState();
+}
+
+class _HomeContentState extends State<HomeContent> {
+
+  @override
   Widget build(BuildContext context) {
+    // حساب عدد التذكيرات المنجزة
+    final int doneCount  = reminders.where((r) => r.isDone).length;
+    // إجمالي التذكيرات
+    final int totalCount = reminders.length;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(6.0),
       child: Column(
         children: [
+
+          //  عنوان المؤشرات الحيوية
           const SizedBox(
             height: 60,
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 "Real-time Vital Signs:",
-                textDirection: TextDirection.ltr,
                 style: TextStyle(
                     fontSize: 20,
                     fontStyle: FontStyle.italic,
@@ -151,8 +185,7 @@ class HomeContent extends StatelessWidget {
               ),
             ),
           ),
-
-          // ✅ Consumer to listen to Health provider
+          // الاستماع لتغيرات بيانات الصحة
           Consumer<Health>(
             builder: (context, health, child) {
               return Column(
@@ -178,6 +211,7 @@ class HomeContent extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
+                  // عنوان التذكيرات مع العداد
                   Center(
                     child: _buildCard(
                       context,
@@ -192,30 +226,164 @@ class HomeContent extends StatelessWidget {
             },
           ),
 
-          const SizedBox(height: 60),
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: Text(
-              "Reminders of the day :",
-              textDirection: TextDirection.ltr,
-              style: TextStyle(
-                  fontSize: 20,
-                  fontStyle: FontStyle.italic,
-                  color: BabyCareColors.secondGreen),
+          const SizedBox(height: 30),
+
+          // ── Reminders header + counter ───────────────────────────────
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                "Reminders of the day :",
+                style: TextStyle(
+                    fontSize: 20,
+                    fontStyle: FontStyle.italic,
+                    color: BabyCareColors.secondGreen),
+              ),
+              Text(
+                "$doneCount / $totalCount done",
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: doneCount == totalCount
+                      ? BabyCareColors.secondGreen
+                      : Colors.grey,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 8),
+
+          // شريط التقدم
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: totalCount == 0 ? 0 : doneCount / totalCount,
+              minHeight: 7,
+              backgroundColor: Colors.grey.shade200,
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                  BabyCareColors.secondGreen),
             ),
           ),
+
+          const SizedBox(height: 10),
+
+          // ── Checklist
           Container(
             color: BabyCareColors.primaryGreen,
             child: Column(
-              children: reminders.map((r) => _buildReminder(r)).toList(),
+              children: reminders.map((r) => _buildReminderItem(r)).toList(),
             ),
-          )
+          ),
+
+          const SizedBox(height: 20),
         ],
       ),
     );
   }
 
-  // Widget to build each vital sign card
+  // Tappable reminder checklist item
+  Widget _buildReminderItem(ReminderModel reminder) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          reminder.isDone = !reminder.isDone;   // toggle on tap
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          // light green tint when done, white when not
+          color: reminder.isDone
+              ? BabyCareColors.secondGreen.withOpacity(0.08)
+              : Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: reminder.isDone
+                ? BabyCareColors.secondGreen.withOpacity(0.5)
+                : Colors.transparent,
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 5,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+
+            // ── Left: circle checkbox + title + subtitle ────────────
+            Row(
+              children: [
+                // Animated circle checkbox
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: reminder.isDone
+                        ? BabyCareColors.secondGreen
+                        : Colors.transparent,
+                    border: Border.all(
+                      color: reminder.isDone
+                          ? BabyCareColors.secondGreen
+                          : Colors.grey.shade400,
+                      width: 2,
+                    ),
+                  ),
+                  child: reminder.isDone
+                      ? const Icon(Icons.check, color: Colors.white, size: 18)
+                      : null,
+                ),
+
+                const SizedBox(width: 12),
+
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      reminder.title,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        // strikethrough text when done
+                        decoration: reminder.isDone
+                            ? TextDecoration.lineThrough
+                            : TextDecoration.none,
+                        color: reminder.isDone ? Colors.grey : Colors.black,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      reminder.subtitle,
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: reminder.isDone
+                            ? Colors.grey.shade400
+                            : Colors.grey,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+
+
+
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ─── Vital sign card (unchanged)
   Widget _buildCard(BuildContext context, String title, String value,
       IconData icon, Color colorStat) {
     return Container(
@@ -240,10 +408,8 @@ class HomeContent extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                title,
-                style: const TextStyle(fontSize: 18, color: Colors.grey),
-              ),
+              Text(title,
+                  style: const TextStyle(fontSize: 18, color: Colors.grey)),
               const SizedBox(width: 8),
               Icon(icon, color: BabyCareColors.blueColors, size: 30),
             ],
@@ -252,11 +418,9 @@ class HomeContent extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                value,
-                style: const TextStyle(
-                    fontSize: 24, fontWeight: FontWeight.bold),
-              ),
+              Text(value,
+                  style: const TextStyle(
+                      fontSize: 24, fontWeight: FontWeight.bold)),
               const SizedBox(width: 7),
               Icon(Icons.check_circle, color: colorStat, size: 28),
             ],
@@ -266,79 +430,3 @@ class HomeContent extends StatelessWidget {
     );
   }
 }
-
-// Reminder Model
-class ReminderModel {
-  final String title;
-  final String subtitle;
-  final String type;
-
-  ReminderModel({
-    required this.title,
-    required this.subtitle,
-    required this.type,
-  });
-}
-
-// Reminder Widget
-Widget _buildReminder(ReminderModel reminder) {
-  return Container(
-    margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.05),
-          blurRadius: 5,
-          offset: const Offset(0, 3),
-        ),
-      ],
-    ),
-    child: Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              reminder.title,
-              style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              reminder.subtitle,
-              style: const TextStyle(fontSize: 14, color: Colors.grey),
-            ),
-          ],
-        ),
-        Container(
-          padding:
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: BabyCareColors.babypink,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            reminder.type,
-            style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.bold),
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-// Sample reminders
-List<ReminderModel> reminders = [
-  ReminderModel(title: "Give Vitamin", subtitle: "At 9:00 AM", type: "Health"),
-  ReminderModel(
-      title: "Doctor Appointment",
-      subtitle: "Tomorrow 4:00 PM",
-      type: "Checkup"),
-  ReminderModel(
-      title: "Doctor Appointment", subtitle: " 4:00 PM", type: "doctor"),
-];

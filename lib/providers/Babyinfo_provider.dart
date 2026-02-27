@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 // Provider لإدارة معلومات الطفل
 class BabyInfoProvider with ChangeNotifier {
   // متغيرات الطفل بنفس أسماء متغيرات صفحاتك
-  String childName = '';
-  String childLastName = '';
-  String gender = '';
-  int ageInMonths = 0; // سن الطفل بالشهور
+  String childName = 'Amina';
+  String childLastName = 'Khoudas';
+  String gender = 'girl';
+  int ageInMonths = 4; // سن الطفل بالشهور
 
   // دوال لتحديث المتغيرات مع notifyListeners
   void updateChildName(String newName) {

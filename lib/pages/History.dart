@@ -402,7 +402,7 @@ class _HistoryState extends State<History> {
                 // ── Touch Tooltip ─────────────────────────────
                 lineTouchData: LineTouchData(
                   touchTooltipData: LineTouchTooltipData(
-                    tooltipBgColor: const Color(0xFF1A1A2E),
+                    getTooltipColor: (touchedSpot) => const Color(0xFF1A1A2E),
                     getTooltipItems: (spots) => spots
                         .map((s) => LineTooltipItem(
                       s.y.toStringAsFixed(1),

@@ -1,6 +1,8 @@
 import 'package:babycare/main.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'Singup.dart';
+import 'package:babycare/providers/auth_provider.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -34,7 +36,8 @@ class _LoginPageState extends State<LoginPage> {
       hintText: hint,
       filled: true,
       fillColor: Colors.white.withOpacity(0.9),
-      contentPadding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
+      contentPadding:
+      const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16.0),
         borderSide: BorderSide.none,
@@ -61,16 +64,22 @@ class _LoginPageState extends State<LoginPage> {
       _isLoading = true;
     });
 
-    // Simulate API call delay
     await Future.delayed(const Duration(seconds: 1));
 
     setState(() {
       _isLoading = false;
     });
 
-    final username = _userController.text.trim(); // u = username from input field
+    final username = _userController.text.trim();
+    final password = _passController.text.trim();
 
     if (mounted) {
+      // ✅ Save username and token in AuthProvider
+      context.read<AuthProvider>().login(
+        userName: username,
+        password: password,
+      );
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Welcome, $username! 👶'),
@@ -82,8 +91,8 @@ class _LoginPageState extends State<LoginPage> {
         ),
       );
 
-      // Navigate to home page or dashboard
-      // Navigator.pushReplacementNamed(context, '/home');
+      // Navigate to home
+      Navigator.pushReplacementNamed(context, '/home');
     }
   }
 
@@ -92,7 +101,7 @@ class _LoginPageState extends State<LoginPage> {
     final mq = MediaQuery.of(context);
 
     return Scaffold(
-      backgroundColor:BabyCareColors.primaryGreen ,
+      backgroundColor: BabyCareColors.primaryGreen,
       body: Container(
         decoration: const BoxDecoration(
           image: DecorationImage(
@@ -111,8 +120,6 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   children: [
                     const SizedBox(height: 60),
-
-                    // App Logo/Icon (optional)
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
@@ -126,8 +133,6 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     const SizedBox(height: 20),
-
-                    // App Title
                     Text(
                       'Baby Care',
                       style: TextStyle(
@@ -145,7 +150,6 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     const SizedBox(height: 10),
-
                     Text(
                       'Taking care of your little one',
                       style: TextStyle(
@@ -155,13 +159,10 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                     const SizedBox(height: 50),
-
-                    // Login Form
                     Form(
                       key: _formKey,
                       child: Column(
                         children: [
-                          // Username Field
                           TextFormField(
                             controller: _userController,
                             decoration: _inputDecoration(
@@ -179,8 +180,6 @@ class _LoginPageState extends State<LoginPage> {
                             },
                           ),
                           const SizedBox(height: 20),
-
-                          // Password Field
                           TextFormField(
                             controller: _passController,
                             obscureText: _obscure,
@@ -189,7 +188,9 @@ class _LoginPageState extends State<LoginPage> {
                               hint: 'Password',
                               suffixIcon: IconButton(
                                 icon: Icon(
-                                  _obscure ? Icons.visibility : Icons.visibility_off,
+                                  _obscure
+                                      ? Icons.visibility
+                                      : Icons.visibility_off,
                                   color: Colors.teal.shade700,
                                 ),
                                 onPressed: () {
@@ -210,16 +211,14 @@ class _LoginPageState extends State<LoginPage> {
                             },
                           ),
                           const SizedBox(height: 10),
-
-                          // Forgot Password Link
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
                               onPressed: () {
-                                // Handle forgot password
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Forgot password feature coming soon!'),
+                                    content: Text(
+                                        'Forgot password feature coming soon!'),
                                   ),
                                 );
                               },
@@ -233,8 +232,6 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                           ),
                           const SizedBox(height: 20),
-
-                          // Login Button
                           SizedBox(
                             width: double.infinity,
                             height: 54,
@@ -254,7 +251,9 @@ class _LoginPageState extends State<LoginPage> {
                                 width: 20,
                                 height: 20,
                                 child: CircularProgressIndicator(
-                                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  valueColor:
+                                  AlwaysStoppedAnimation<Color>(
+                                      Colors.white),
                                   strokeWidth: 2,
                                 ),
                               )
@@ -271,10 +270,7 @@ class _LoginPageState extends State<LoginPage> {
                         ],
                       ),
                     ),
-
                     const SizedBox(height: 40),
-
-                    // Sign Up Link
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [

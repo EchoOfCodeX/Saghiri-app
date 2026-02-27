@@ -1,35 +1,33 @@
 import 'package:flutter/material.dart';
 
 class AuthProvider with ChangeNotifier {
-  String? _userName;
-  String? _password;
-  bool _isLoggedIn = false;
+  String? _userName = "Amina";
+  String? _password = "1234";
+  String? _token = "dummy_token"; // ✅ مسجل دخول بشكل افتراضي
 
   String? get userName => _userName;
-  bool get isLoggedIn => _isLoggedIn;
+  bool get isAuthenticated => _token != null;
 
-  void login(String name, String password) {
-    _userName = name;
+  void login({required String userName, required String password}) {
+    _userName = userName;
     _password = password;
-    _isLoggedIn = true;
+    _token = "dummy_token";
     notifyListeners();
   }
 
   void logout() {
     _userName = null;
     _password = null;
-    _isLoggedIn = false;
+    _token = null;
     notifyListeners();
   }
 
-  //  Change Password Function
   bool changePassword(String oldPassword, String newPassword) {
     if (_password == oldPassword) {
       _password = newPassword;
       notifyListeners();
-      return true; // success
-    } else {
-      return false; // wrong old password
+      return true;
     }
+    return false;
   }
 }

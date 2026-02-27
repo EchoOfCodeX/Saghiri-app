@@ -1,8 +1,5 @@
 import 'package:babycare/main.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:babycare/providers/Babyinfo_provider.dart';
-import 'package:babycare/functions.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -55,13 +52,44 @@ class _SignUpPageState extends State<SignUpPage> {
   }
   // function that organize the age
   String _calculateAge() {
-    return calculateAge(
-      yearText: _yearController.text,
-      monthText: _monthController.text,
-      dayText: _dayController.text,
-    );
-  }
+    final yearText = _yearController.text.trim();
+    final monthText = _monthController.text.trim();
+    final dayText = _dayController.text.trim();
+  // trim function remove space
+    if (yearText.isEmpty || monthText.isEmpty || dayText.isEmpty) {
+      return '';
+    }
 
+    try {
+      final year = int.parse(yearText);
+      final month = int.parse(monthText);
+      final day = int.parse(dayText);
+
+      final birthDate = DateTime(year, month, day);
+      final now = DateTime.now();
+      final difference = now.difference(birthDate);
+      final ageInDays = difference.inDays;
+
+      if (ageInDays < 0) return 'Invalid date';
+// now he calculate the
+      if (ageInDays < 30) {
+        return '$ageInDays days';
+      } else if (ageInDays < 365) {
+        final months = (ageInDays / 30).floor();
+        return '$months month${months > 1 ? 's' : ''}';
+      } else {
+        final years = (ageInDays / 365).floor();
+        final remainingMonths = ((ageInDays % 365) / 30).floor();
+        if (remainingMonths > 0) {
+          return '$years year${years > 1 ? 's' : ''} $remainingMonths month${remainingMonths > 1 ? 's' : ''}';
+        } else {
+          return '$years year${years > 1 ? 's' : ''}';
+        }
+      }
+    } catch (e) {
+      return '';
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -331,65 +359,50 @@ class _SignUpPageState extends State<SignUpPage> {
                           const SizedBox(height: 30),
 
                           // Sign Up Button
-                         SizedBox(
-                           width: double.infinity,
-                           height: 54,
-                           child: ElevatedButton(
-                             onPressed: () {
-                               // 1️⃣ التحقق من صحة الفورم
-                               if (_formKey.currentState?.validate() ?? false) {
+                          SizedBox(
+                            width: double.infinity,
+                            height: 54,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                if (_formKey.currentState?.validate() ?? false) {
+                                  final babyName = _childNameController.text.trim();
+                                  final babyAge = _calculateAge();
 
-                                 // 2️⃣ أخذ الـ Provider
-                                 final babyProvider = Provider.of<BabyInfoProvider>(context, listen: false);
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(babyAge.isNotEmpty
+                                          ? "Account created for $babyName (${babyAge} old) successfully! 👶"
+                                          : "Account created for $babyName successfully! 👶"),
+                                      backgroundColor: Colors.teal.shade800,
+                                      behavior: SnackBarBehavior.floating,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                  );
 
-                                 // 3️⃣ تحديث بيانات الطفل في الـ Provider
-                                 babyProvider.updateChildName(_childNameController.text.trim());
-                                 babyProvider.updateChildLastName(_childLastNameController.text.trim());
-                                 if (_gender != null) babyProvider.updateGender(_gender!);
-
-                                 final ageText = _calculateAge();
-                                 final ageInMonths = convertAgeTextToMonths(ageText); // دالة تحول النص إلى شهور
-                                 babyProvider.updateAgeInMonths(ageInMonths);
-
-                                 // 4️⃣ عرض رسالة نجاح
-                                 ScaffoldMessenger.of(context).showSnackBar(
-                                   SnackBar(
-                                     content: Text(
-                                       ageText.isNotEmpty
-                                           ? "Account created for ${babyProvider.childName} (${ageText} old) successfully! 👶"
-                                           : "Account created for ${babyProvider.childName} successfully! 👶"
-                                     ),
-                                     backgroundColor: Colors.teal.shade800,
-                                     behavior: SnackBarBehavior.floating,
-                                     shape: RoundedRectangleBorder(
-                                       borderRadius: BorderRadius.circular(10),
-                                     ),
-                                   ),
-                                 );
-
-                                 // 5️⃣ الانتقال للصفحة التالية أو العودة للـ Login
-                                 Navigator.pop(context);
-                               }
-                             },
-                             style: ElevatedButton.styleFrom(
-                               backgroundColor: Colors.teal.shade900,
-                               elevation: 3,
-                               shadowColor: Colors.teal.withOpacity(0.3),
-                               shape: RoundedRectangleBorder(
-                                 borderRadius: BorderRadius.circular(16.0),
-                               ),
-                             ),
-                             child: const Text(
-                               'Create Account',
-                               style: TextStyle(
-                                 fontSize: 18,
-                                 color: Colors.white,
-                                 fontWeight: FontWeight.w600,
-                               ),
-                             ),
-                           ),
-                         ),
-
+                                  // Navigate back to login or home
+                                  Navigator.pop(context);
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.teal.shade900,
+                                elevation: 3,
+                                shadowColor: Colors.teal.withOpacity(0.3),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16.0),
+                                ),
+                              ),
+                              child: const Text(
+                                'Create Account',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: 20),
 
                           // Back to Login Link

@@ -4,7 +4,8 @@ import 'package:babycare/providers/Babyinfo_provider.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:flutter_switch/flutter_switch.dart';
+// ❌ حذفنا flutter_switch مؤقتاً
+// import 'package:flutter_switch/flutter_switch.dart';
 
 class Setting extends StatefulWidget {
   const Setting({super.key});
@@ -18,6 +19,8 @@ class _SettingsState extends State<Setting> {
 
   @override
   Widget build(BuildContext context) {
+    print("✅ Setting screen is building...");
+
     final babyProvider = context.watch<BabyInfoProvider>();
     Color textColor = BabyCareColors.secondGreen;
 
@@ -26,7 +29,7 @@ class _SettingsState extends State<Setting> {
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text(
               "Profile Settings :",
@@ -91,9 +94,9 @@ class _SettingsState extends State<Setting> {
                 ),
               ],
             ),
+
             const SizedBox(height: 10),
 
-            // Change Password
             _buildCard(
               context,
               "Change Password",
@@ -105,7 +108,6 @@ class _SettingsState extends State<Setting> {
 
             const SizedBox(height: 20),
 
-            // Smart Bracelet Settings
             const Text(
               "Smart Bracelet Settings:",
               style: TextStyle(
@@ -114,61 +116,51 @@ class _SettingsState extends State<Setting> {
                 color: BabyCareColors.secondGreen,
               ),
             ),
+
             const SizedBox(height: 10),
 
-            // Connection Status Card
+            // ✅ استبدلنا FlutterSwitch بـ Switch العادي
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isConnected ? BabyCareColors.secondGreen : Colors.red,
+                  color: isConnected
+                      ? BabyCareColors.secondGreen
+                      : Colors.red,
                   width: 1.5,
                 ),
               ),
               child: ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(
-                    isConnected
-                        ? Icons.bluetooth_connected
-                        : Icons.bluetooth_disabled,
-                    color: BabyCareColors.secondGreen,
-                    size: 22,
-                  ),
+                leading: Icon(
+                  isConnected
+                      ? Icons.bluetooth_connected
+                      : Icons.bluetooth_disabled,
+                  color: BabyCareColors.secondGreen,
+                  size: 22,
                 ),
                 title: Text(
                   isConnected ? "Connected" : "Not Connected",
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     color: BabyCareColors.secondGreen,
                   ),
                 ),
-                trailing: FlutterSwitch(
+                trailing: SizedBox(
                   width: 60,
-                  height: 30,
-                  toggleSize: 25,
-                  value: isConnected,
-                  activeColor: Colors.green,
-                  inactiveColor: Colors.red.shade300,
-                  activeText: "ON",
-                  inactiveText: "OFF",
-                  showOnOff: true,
-                  onToggle: (val) {
-                    setState(() {
-                      isConnected = val;
-                    });
-                  },
+                  child: Switch(
+                    value: isConnected,
+                    activeColor: Colors.green,
+                    onChanged: (val) {
+                      setState(() => isConnected = val);
+                    },
+                  ),
                 ),
               ),
             ),
+
             const SizedBox(height: 15),
 
-            // Battery Level Card
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -179,17 +171,10 @@ class _SettingsState extends State<Setting> {
                 ),
               ),
               child: ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(
-                    Icons.battery_full,
-                    color: BabyCareColors.secondGreen,
-                    size: 22,
-                  ),
+                leading: const Icon(
+                  Icons.battery_full,
+                  color: BabyCareColors.secondGreen,
+                  size: 22,
                 ),
                 title: const Text(
                   "Battery Level",
@@ -199,7 +184,8 @@ class _SettingsState extends State<Setting> {
                   ),
                 ),
                 trailing: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: BabyCareColors.normalGreen,
                     borderRadius: BorderRadius.circular(20),
@@ -215,6 +201,7 @@ class _SettingsState extends State<Setting> {
                 ),
               ),
             ),
+
             const SizedBox(height: 20),
 
             // Popular Questions
@@ -227,7 +214,6 @@ class _SettingsState extends State<Setting> {
               ),
             ),
             const SizedBox(height: 10),
-
             ExpansionTile(
               title: const Text("How to connect the bracelet?"),
               children: const [
@@ -267,9 +253,7 @@ class _SettingsState extends State<Setting> {
     );
   }
 
-  /// =========================
   /// CARD WIDGET
-  /// =========================
   Widget _buildCard(
       BuildContext context,
       String title,
@@ -337,233 +321,212 @@ class _SettingsState extends State<Setting> {
     );
   }
 
-  /// =========================
   /// DIALOGS
-  /// =========================
-
-  void _showEditFirstNameDialog(BuildContext context, BabyInfoProvider provider) {
-    TextEditingController controller = TextEditingController(text: provider.childName);
-
+  void _showEditFirstNameDialog(
+      BuildContext context, BabyInfoProvider provider) {
+    TextEditingController controller =
+    TextEditingController(text: provider.childName);
     showDialog(
       context: context,
-      builder: (_) {
-        return AlertDialog(
-          title: const Text("Edit First Name"),
-          content: TextField(controller: controller),
-          actions: [
-            TextButton(
+      builder: (_) => AlertDialog(
+        title: const Text("Edit First Name"),
+        content: TextField(controller: controller),
+        actions: [
+          TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel", style: TextStyle(color: Colors.black)),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                provider.updateChildName(controller.text);
-                Navigator.pop(context);
-              },
-              child: const Text("Save", style: TextStyle(color: Colors.black)),
-            ),
-          ],
-        );
-      },
+              child:
+              const Text("Cancel", style: TextStyle(color: Colors.black))),
+          ElevatedButton(
+            onPressed: () {
+              provider.updateChildName(controller.text);
+              Navigator.pop(context);
+            },
+            child:
+            const Text("Save", style: TextStyle(color: Colors.black)),
+          ),
+        ],
+      ),
     );
   }
 
-  void _showEditLastNameDialog(BuildContext context, BabyInfoProvider provider) {
-    TextEditingController controller = TextEditingController(text: provider.childLastName);
-
+  void _showEditLastNameDialog(
+      BuildContext context, BabyInfoProvider provider) {
+    TextEditingController controller =
+    TextEditingController(text: provider.childLastName);
     showDialog(
       context: context,
-      builder: (_) {
-        return AlertDialog(
-          title: const Text("Edit Last Name"),
-          content: TextField(controller: controller),
-          actions: [
-            TextButton(
+      builder: (_) => AlertDialog(
+        title: const Text("Edit Last Name"),
+        content: TextField(controller: controller),
+        actions: [
+          TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel", style: TextStyle(color: Colors.black)),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                provider.updateChildLastName(controller.text);
-                Navigator.pop(context);
-              },
-              child: const Text("Save", style: TextStyle(color: Colors.black)),
-            ),
-          ],
-        );
-      },
+              child:
+              const Text("Cancel", style: TextStyle(color: Colors.black))),
+          ElevatedButton(
+            onPressed: () {
+              provider.updateChildLastName(controller.text);
+              Navigator.pop(context);
+            },
+            child:
+            const Text("Save", style: TextStyle(color: Colors.black)),
+          ),
+        ],
+      ),
     );
   }
 
   void _showEditAgeDialog(BuildContext context, BabyInfoProvider provider) {
-    TextEditingController controller = TextEditingController(text: provider.ageInMonths.toString());
-
+    TextEditingController controller =
+    TextEditingController(text: provider.ageInMonths.toString());
     showDialog(
       context: context,
-      builder: (_) {
-        return AlertDialog(
-          title: const Text("Edit Age (months)"),
-          content: TextField(
-            controller: controller,
-            keyboardType: TextInputType.number,
-          ),
-          actions: [
-            TextButton(
+      builder: (_) => AlertDialog(
+        title: const Text("Edit Age (months)"),
+        content: TextField(
+            controller: controller, keyboardType: TextInputType.number),
+        actions: [
+          TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel", style: TextStyle(color: Colors.black)),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                int newAge = int.tryParse(controller.text) ?? 0;
-                provider.updateAgeInMonths(newAge);
-                Navigator.pop(context);
-              },
-              child: const Text("Save", style: TextStyle(color: Colors.black)),
-            ),
-          ],
-        );
-      },
+              child:
+              const Text("Cancel", style: TextStyle(color: Colors.black))),
+          ElevatedButton(
+            onPressed: () {
+              int newAge = int.tryParse(controller.text) ?? 0;
+              provider.updateAgeInMonths(newAge);
+              Navigator.pop(context);
+            },
+            child:
+            const Text("Save", style: TextStyle(color: Colors.black)),
+          ),
+        ],
+      ),
     );
   }
 
   void _showEditGenderDialog(BuildContext context, BabyInfoProvider provider) {
     String selectedGender = provider.gender;
-
     showDialog(
       context: context,
-      builder: (_) {
-        return AlertDialog(
-          title: const Text("Select Gender"),
-          content: StatefulBuilder(
-            builder: (context, setState) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  RadioListTile<String>(
-                    title: const Text("Girl"),
-                    value: "girl",
-                    groupValue: selectedGender,
-                    activeColor: BabyCareColors.babypink,
-                    onChanged: (value) {
-                      setState(() => selectedGender = value!);
-                    },
-                  ),
-                  RadioListTile<String>(
-                    title: const Text("Boy"),
-                    value: "boy",
-                    groupValue: selectedGender,
-                    activeColor: BabyCareColors.blueColors,
-                    onChanged: (value) {
-                      setState(() => selectedGender = value!);
-                    },
-                  ),
-                ],
-              );
-            },
+      builder: (_) => AlertDialog(
+        title: const Text("Select Gender"),
+        content: StatefulBuilder(
+          builder: (context, setState) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              RadioListTile<String>(
+                title: const Text("Girl"),
+                value: "girl",
+                groupValue: selectedGender,
+                activeColor: BabyCareColors.babypink,
+                onChanged: (value) => setState(() => selectedGender = value!),
+              ),
+              RadioListTile<String>(
+                title: const Text("Boy"),
+                value: "boy",
+                groupValue: selectedGender,
+                activeColor: BabyCareColors.blueColors,
+                onChanged: (value) => setState(() => selectedGender = value!),
+              ),
+            ],
           ),
-          actions: [
-            TextButton(
+        ),
+        actions: [
+          TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel", style: TextStyle(color: Colors.black)),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                provider.updateGender(selectedGender);
-                Navigator.pop(context);
-              },
-              child: const Text("Save", style: TextStyle(color: Colors.black)),
-            ),
-          ],
-        );
-      },
+              child:
+              const Text("Cancel", style: TextStyle(color: Colors.black))),
+          ElevatedButton(
+            onPressed: () {
+              provider.updateGender(selectedGender);
+              Navigator.pop(context);
+            },
+            child:
+            const Text("Save", style: TextStyle(color: Colors.black)),
+          ),
+        ],
+      ),
     );
   }
 
   void _showChangePasswordDialog(BuildContext context) {
     TextEditingController oldController = TextEditingController();
     TextEditingController newController = TextEditingController();
-    bool _obscureOld = true;
-    bool _obscureNew = true;
+    bool obscureOld = true;
+    bool obscureNew = true;
 
     showDialog(
       context: context,
-      builder: (_) {
-        return StatefulBuilder(builder: (context, setState) {
-          return AlertDialog(
-            title: const Text("Change Password"),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: oldController,
-                  obscureText: _obscureOld,
-                  cursorColor: Colors.black,
-                  decoration: InputDecoration(
-                    labelText: "Old Password",
-                    labelStyle: const TextStyle(color: Colors.black),
-                    focusedBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.black),
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(_obscureOld ? Icons.visibility : Icons.visibility_off),
-                      onPressed: () {
-                        setState(() => _obscureOld = !_obscureOld);
-                      },
-                    ),
+      builder: (_) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text("Change Password"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: oldController,
+                obscureText: obscureOld,
+                cursorColor: Colors.black,
+                decoration: InputDecoration(
+                  labelText: "Old Password",
+                  labelStyle: const TextStyle(color: Colors.black),
+                  focusedBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.black)),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                        obscureOld ? Icons.visibility : Icons.visibility_off),
+                    onPressed: () =>
+                        setState(() => obscureOld = !obscureOld),
                   ),
                 ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: newController,
-                  obscureText: _obscureNew,
-                  cursorColor: Colors.black,
-                  decoration: InputDecoration(
-                    labelText: "New Password",
-                    labelStyle: const TextStyle(color: Colors.black),
-                    focusedBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.black),
-                    ),
-                    suffixIcon: IconButton(
-                      icon: Icon(_obscureNew ? Icons.visibility : Icons.visibility_off),
-                      onPressed: () {
-                        setState(() => _obscureNew = !_obscureNew);
-                      },
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text("Cancel", style: TextStyle(color: Colors.black)),
               ),
-              ElevatedButton(
-                onPressed: () {
-                  final authProvider = context.read<AuthProvider>();
-
-                  bool success = authProvider.changePassword(
-                    oldController.text,
-                    newController.text,
-                  );
-
-                  if (success) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Password updated successfully")),
-                    );
-                    Navigator.pop(context);
-                  } else {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text("Old password is incorrect")),
-                    );
-                  }
-                },
-                child: const Text("Save", style: TextStyle(color: Colors.black)),
+              const SizedBox(height: 10),
+              TextField(
+                controller: newController,
+                obscureText: obscureNew,
+                cursorColor: Colors.black,
+                decoration: InputDecoration(
+                  labelText: "New Password",
+                  labelStyle: const TextStyle(color: Colors.black),
+                  focusedBorder: const UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.black)),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                        obscureNew ? Icons.visibility : Icons.visibility_off),
+                    onPressed: () =>
+                        setState(() => obscureNew = !obscureNew),
+                  ),
+                ),
               ),
             ],
-          );
-        });
-      },
+          ),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Cancel",
+                    style: TextStyle(color: Colors.black))),
+            ElevatedButton(
+              onPressed: () {
+                final authProvider = context.read<AuthProvider>();
+                bool success = authProvider.changePassword(
+                    oldController.text, newController.text);
+                if (success) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text("Password updated successfully")));
+                  Navigator.pop(context);
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                          content: Text("Old password is incorrect")));
+                }
+              },
+              child:
+              const Text("Save", style: TextStyle(color: Colors.black)),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

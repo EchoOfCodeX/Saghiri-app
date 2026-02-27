@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:animated_text_kit/animated_text_kit.dart';
 import 'package:babycare/pages/Login.dart';
 import 'package:babycare/pages/Home.dart';
-
-bool isExit = true;
+import 'package:provider/provider.dart';
+import 'package:babycare/providers/auth_provider.dart';
 
 class Welcome extends StatefulWidget {
   @override
@@ -17,20 +17,26 @@ class _WelcomeState extends State<Welcome> {
   void initState() {
     super.initState();
 
-    // بعد 4 ثواني: تظهر الصورة + التوجيه للصفحة المناسبة
+    // بعد 4 ثواني: تظهر الصورة
     Future.delayed(Duration(seconds: 4), () {
-      setState(() {
-        _opacity = 1.0;
-      });
-    });
-    Future.delayed(Duration(seconds: 8),(){
-      if (isExit == true) {
-        Navigator.pushReplacementNamed(context, "Home");
-      } else {
-        Navigator.pushReplacementNamed(context, "Login");
+      if (mounted) {
+        setState(() {
+          _opacity = 1.0;
+        });
       }
     });
 
+    // بعد 8 ثواني: التوجيه حسب حالة تسجيل الدخول
+    Future.delayed(Duration(seconds: 8), () {
+      if (mounted) {
+        final auth = context.read<AuthProvider>();
+        if (auth.isAuthenticated) {
+          Navigator.pushReplacementNamed(context, "Home");
+        } else {
+          Navigator.pushReplacementNamed(context, "Login");
+        }
+      }
+    });
   }
 
   @override
@@ -57,7 +63,7 @@ class _WelcomeState extends State<Welcome> {
                       ),
                     ],
                   ),
-                  cursor: "", // باش يحذف الشرط _
+                  cursor: "",
                   speed: Duration(milliseconds: 200),
                 ),
               ],
