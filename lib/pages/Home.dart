@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:babycare/main.dart';
 import 'package:babycare/pages/History.dart';
 import 'package:babycare/pages/Reminder.dart';
 import 'package:babycare/pages/Settings.dart';
@@ -9,7 +8,7 @@ import 'package:provider/provider.dart';
 import '../functions.dart';
 import 'package:babycare/providers/Health_provider.dart';
 import 'package:babycare/providers/auth_provider.dart';
-
+import 'package:babycare/core/colors.dart';
 class Home extends StatefulWidget {
   const Home({super.key});
 

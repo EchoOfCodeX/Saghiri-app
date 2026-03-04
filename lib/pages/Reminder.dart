@@ -1,15 +1,15 @@
 
-import 'package:babycare/main.dart';
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:intl/intl.dart';//  مكتبة تنسيق التاريخ
+import 'package:babycare/core/colors.dart';
 
 class Reminder {
   final String reminname;
   final String remindescrption;
   final DateTime date;
   final Color categoryColor;
-  final String? groupId;
+  final String? groupId; // meaning medical apointement or
 
   Reminder({
     required this.reminname,

@@ -1,11 +1,13 @@
-import 'package:babycare/main.dart';
+
 import 'package:flutter/material.dart';
-import 'package:babycare/providers/Babyinfo_provider.dart';
+//provider calling
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-// ❌ حذفنا flutter_switch مؤقتاً
-// import 'package:flutter_switch/flutter_switch.dart';
+import 'package:babycare/providers/Babyinfo_provider.dart';
+// for UI
+import 'package:font_awesome_flutter/font_awesome_flutter.dart'; // for icon
+import 'package:babycare/core/colors.dart'; // for colors
+
 
 class Setting extends StatefulWidget {
   const Setting({super.key});
@@ -15,12 +17,14 @@ class Setting extends StatefulWidget {
 }
 
 class _SettingsState extends State<Setting> {
+  // we need to create the providr of the staus of the bracelet as he connected or not
+  // in this part I do it by default is connected
   bool isConnected = true;
 
   @override
   Widget build(BuildContext context) {
-    print("✅ Setting screen is building...");
-
+  // if we want to rebuild the page after changes we use watch other case we use read
+  //in this if the information change of baby the page rebuild her self
     final babyProvider = context.watch<BabyInfoProvider>();
     Color textColor = BabyCareColors.secondGreen;
 
@@ -51,7 +55,7 @@ class _SettingsState extends State<Setting> {
                     babyProvider.childName,
                     FontAwesomeIcons.baby,
                     textColor,
-                        () => _showEditFirstNameDialog(context, babyProvider),
+                        () => _showEditFirstNameDialog(context, babyProvider),// calling the function that can change the name
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -118,8 +122,7 @@ class _SettingsState extends State<Setting> {
             ),
 
             const SizedBox(height: 10),
-
-            // ✅ استبدلنا FlutterSwitch بـ Switch العادي
+            // we cheack it it connected or not
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -160,7 +163,7 @@ class _SettingsState extends State<Setting> {
             ),
 
             const SizedBox(height: 15),
-
+         // at this moment the batery we do it fix
             Container(
               decoration: BoxDecoration(
                 color: Colors.white,
@@ -215,6 +218,7 @@ class _SettingsState extends State<Setting> {
             ),
             const SizedBox(height: 10),
             ExpansionTile(
+              // first hardware question
               title: const Text("How to connect the bracelet?"),
               children: const [
                 Padding(
@@ -237,6 +241,7 @@ class _SettingsState extends State<Setting> {
               ],
             ),
             ExpansionTile(
+              // app modification question
               title: const Text("How to change baby information?"),
               children: const [
                 Padding(
@@ -247,6 +252,7 @@ class _SettingsState extends State<Setting> {
                 ),
               ],
             ),
+            // need the ai question
           ],
         ),
       ),
@@ -254,6 +260,8 @@ class _SettingsState extends State<Setting> {
   }
 
   /// CARD WIDGET
+  /// in this part I creat class type widget to create the container so the conteiner of information being the same size
+  /// and same formula of colors
   Widget _buildCard(
       BuildContext context,
       String title,
@@ -322,6 +330,8 @@ class _SettingsState extends State<Setting> {
   }
 
   /// DIALOGS
+  ///  this function are to change or edit the information of baby and save them
+  ///  there are 5 ,firstname , lastname ,age ,gender and password
   void _showEditFirstNameDialog(
       BuildContext context, BabyInfoProvider provider) {
     TextEditingController controller =
@@ -448,7 +458,7 @@ class _SettingsState extends State<Setting> {
       ),
     );
   }
-
+/// in password we ask the last password to can the user change it
   void _showChangePasswordDialog(BuildContext context) {
     TextEditingController oldController = TextEditingController();
     TextEditingController newController = TextEditingController();

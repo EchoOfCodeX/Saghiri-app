@@ -1,8 +1,8 @@
-import 'package:babycare/main.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'Singup.dart';
 import 'package:babycare/providers/auth_provider.dart';
+import 'package:babycare/core/colors.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});

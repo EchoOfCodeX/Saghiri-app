@@ -1,9 +1,13 @@
+
 import 'package:flutter/material.dart';
-import 'package:animated_text_kit/animated_text_kit.dart';
-import 'package:babycare/pages/Login.dart';
-import 'package:babycare/pages/Home.dart';
+// UI import
+import 'package:animated_text_kit/animated_text_kit.dart';// we need it to show the letter one by one
+import 'package:babycare/core/colors.dart'; // for colors
+
+//import the packege of provider to cheak if it is exist => go home page or no => go to the log in page
 import 'package:provider/provider.dart';
 import 'package:babycare/providers/auth_provider.dart';
+
 
 class Welcome extends StatefulWidget {
   @override
@@ -17,7 +21,7 @@ class _WelcomeState extends State<Welcome> {
   void initState() {
     super.initState();
 
-    // بعد 4 ثواني: تظهر الصورة
+    //after 4 sec the photo appears in the page
     Future.delayed(Duration(seconds: 4), () {
       if (mounted) {
         setState(() {
@@ -26,19 +30,20 @@ class _WelcomeState extends State<Welcome> {
       }
     });
 
-    // بعد 8 ثواني: التوجيه حسب حالة تسجيل الدخول
+    //After 8 seconds, it goes to the Home or Login page depending on the status
     Future.delayed(Duration(seconds: 8), () {
-      if (mounted) {
+      if (!mounted) return;
         final auth = context.read<AuthProvider>();
-        if (auth.isAuthenticated) {
-          Navigator.pushReplacementNamed(context, "Home");
-        } else {
-          Navigator.pushReplacementNamed(context, "Login");
-        }
-      }
+        // Read authentication information from the provider (like username or token)
+        Navigator.pushReplacementNamed(
+          context,
+          auth.isAuthenticated ? "Home" : "Login",
+        );
+        // If the user is already authenticated, navigate to the Home page
+        // If the user is not authenticated, navigate to the Login page
     });
   }
-
+// in this part the UI building
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -54,10 +59,10 @@ class _WelcomeState extends State<Welcome> {
                   textStyle: const TextStyle(
                     fontSize: 55.0,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xff004d40),
+                    color: BabyCareColors.secondGreen,
                     shadows: [
                       Shadow(
-                        color: Color(0xff004d40),
+                        color:BabyCareColors.secondGreen,
                         offset: Offset(2, 2),
                         blurRadius: 10,
                       ),

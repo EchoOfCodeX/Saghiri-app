@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:babycare/main.dart';
+import 'package:babycare/core/colors.dart';
 
 class Ai extends StatelessWidget {
   const Ai({super.key});

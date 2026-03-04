@@ -1,5 +1,6 @@
-import 'package:babycare/main.dart';
+
 import 'package:flutter/material.dart';
+import 'package:babycare/core/colors.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});

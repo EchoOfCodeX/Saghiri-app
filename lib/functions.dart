@@ -1,4 +1,4 @@
-import 'package:babycare/main.dart';
+import 'package:babycare/core/colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 

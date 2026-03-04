@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../providers/Health_provider.dart';
-import 'package:babycare/main.dart';
+import 'package:babycare/core/colors.dart';
+
 
 enum DateRangeType { today, last7, last30 }
 
