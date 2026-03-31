@@ -21,7 +21,8 @@ class _AiState extends State<Ai> {
   final ScrollController _scrollController = ScrollController();
   bool _isLoading = false;
 
-  final String _apiUrl = 'https://baby-care-ai-api.onrender.com/chat';
+
+  final String _apiUrl = 'https://abla-t-baby-care-ai-api.hf.space/chat';
   final String _babyId = 'baby_001';
 
   Future<void> _sendMessage() async {

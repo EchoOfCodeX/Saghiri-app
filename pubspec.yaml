@@ -71,6 +71,8 @@ flutter:
     - assets/lion-avatar.jpg
     - assets/icons/lion.png
     - assets/icons/chat.png
+    - assets/icons/cat.png
+    - assets/icons/Cat.jpg
 
 
 
