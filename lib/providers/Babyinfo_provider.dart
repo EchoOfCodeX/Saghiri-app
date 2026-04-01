@@ -1,31 +1,108 @@
 import 'package:flutter/material.dart';
-
-// Provider لإدارة معلومات الطفل
+import 'package:babycare/core/api_client.dart';
+import 'package:babycare/models/baby_model.dart';
+///هذا يحمل بيانات الطفل و يخليها متاحة
+/// في جميع انحاء التطبيق و وين تحتاجها الصفحات 
 class BabyInfoProvider with ChangeNotifier {
-  // متغيرات الطفل بنفس أسماء متغيرات صفحاتك
-  String childName = 'Amina';
-  String childLastName = 'Khoudas';
-  String gender = 'girl';
-  int ageInMonths = 4; // سن الطفل بالشهور
+  BabyModel? _baby;
+  bool isLoading = false;
+  String? errorMessage;
 
-  // دوال لتحديث المتغيرات مع notifyListeners
+  // Getters
+  BabyModel? get baby => _baby;
+  int? get babyId => _baby?.id;
+  String get childName => _baby?.firstName ?? '';
+  String get childLastName => _baby?.lastName ?? '';
+  String get gender => _baby?.gender ?? '';
+  int get ageInMonths => _baby?.ageInMonths ?? 0;
+
+  /// جلب بيانات الطفل من السيرفر عن طريق parentId في تسجل الدخول 
+  /// و في تسجيل الخروج تمسح البيانات من الذاكرة 
+  Future<void> fetchBabyByParentId(int parentId) async {
+    isLoading = true;
+    errorMessage = null;
+    notifyListeners();
+
+    try {
+      final response = await ApiClient.get('/babies/parent/$parentId');
+      final List data = response.data['data'];
+
+      if (data.isNotEmpty) {
+        _baby = BabyModel.fromJson(data.first);
+      }
+    } catch (e) {
+      errorMessage = ' can not get baby data';
+    }
+
+    isLoading = false;
+    notifyListeners();
+  }
+
+  // تحديث بيانات الطفل بعد التسجيل مباشرة
+  void setBaby(BabyModel baby) {
+    _baby = baby;
+    notifyListeners();
+  }
+
+  // مسح البيانات عند تسجيل الخروج
+  void clear() {
+    _baby = null;
+    notifyListeners();
+  }
+  // تحديث الاسم محلياً
   void updateChildName(String newName) {
-    childName = newName;
+    if (_baby == null) return;
+    _baby = BabyModel(
+      id: _baby!.id,
+      firstName: newName,
+      lastName: _baby!.lastName,
+      gender: _baby!.gender,
+      birthDate: _baby!.birthDate,
+      parentId: _baby!.parentId,
+      ageInMonths: _baby!.ageInMonths,
+    );
     notifyListeners();
   }
 
   void updateChildLastName(String newLastName) {
-    childLastName = newLastName;
+    if (_baby == null) return;
+    _baby = BabyModel(
+      id: _baby!.id,
+      firstName: _baby!.firstName,
+      lastName: newLastName,
+      gender: _baby!.gender,
+      birthDate: _baby!.birthDate,
+      parentId: _baby!.parentId,
+      ageInMonths: _baby!.ageInMonths,
+    );
     notifyListeners();
   }
 
   void updateGender(String newGender) {
-    gender = newGender;
+    if (_baby == null) return;
+    _baby = BabyModel(
+      id: _baby!.id,
+      firstName: _baby!.firstName,
+      lastName: _baby!.lastName,
+      gender: newGender,
+      birthDate: _baby!.birthDate,
+      parentId: _baby!.parentId,
+      ageInMonths: _baby!.ageInMonths,
+    );
     notifyListeners();
   }
 
   void updateAgeInMonths(int newAge) {
-    ageInMonths = newAge;
+    if (_baby == null) return;
+    _baby = BabyModel(
+      id: _baby!.id,
+      firstName: _baby!.firstName,
+      lastName: _baby!.lastName,
+      gender: _baby!.gender,
+      birthDate: _baby!.birthDate,
+      parentId: _baby!.parentId,
+      ageInMonths: newAge,
+    );
     notifyListeners();
   }
 }

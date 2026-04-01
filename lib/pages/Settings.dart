@@ -153,7 +153,7 @@ class _SettingsState extends State<Setting> {
                   width: 60,
                   child: Switch(
                     value: isConnected,
-                    activeThumbColor: Colors.green,
+                    thumbColor: WidgetStateProperty.resolveWith((states) => Colors.green),
                     onChanged: (val) {
                       setState(() => isConnected = val);
                     },

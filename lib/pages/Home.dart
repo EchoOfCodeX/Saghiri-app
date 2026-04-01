@@ -9,6 +9,8 @@ import '../functions.dart';
 import 'package:babycare/providers/Health_provider.dart';
 import 'package:babycare/providers/auth_provider.dart';
 import 'package:babycare/core/colors.dart';
+import 'package:babycare/providers/Babyinfo_provider.dart';
+
 class Home extends StatefulWidget {
   const Home({super.key});
 
@@ -17,8 +19,10 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  int ageYear = 3;
-  int ageMonth = 5;
+  int get ageYear => 
+    (context.watch<BabyInfoProvider>().ageInMonths / 12).floor();
+int get ageMonth => 
+    context.watch<BabyInfoProvider>().ageInMonths % 12;
   int _currentIndex = 0;
 
   @override
@@ -88,7 +92,7 @@ class _HomeState extends State<Home> {
             tooltip: 'Logout',
             onPressed: () {
               context.read<AuthProvider>().logout();
-              Navigator.pushReplacementNamed(context, '/login');
+              Navigator.pushReplacementNamed(context, 'Login');
             },
           ),
         ],

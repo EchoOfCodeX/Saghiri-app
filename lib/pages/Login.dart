@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'Singup.dart';
 import 'package:babycare/providers/auth_provider.dart';
+import 'package:babycare/providers/Babyinfo_provider.dart';
 import 'package:babycare/core/colors.dart';
 
 class LoginPage extends StatefulWidget {
@@ -37,7 +38,7 @@ class _LoginPageState extends State<LoginPage> {
       filled: true,
       fillColor: Colors.white.withOpacity(0.9),
       contentPadding:
-      const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
+          const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16.0),
         borderSide: BorderSide.none,
@@ -60,29 +61,32 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _handleLogin() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    setState(() {
-      _isLoading = true;
-    });
+    setState(() => _isLoading = true);
 
-    await Future.delayed(const Duration(seconds: 1));
+    final authProvider = context.read<AuthProvider>();
+    final babyProvider = context.read<BabyInfoProvider>();
 
-    setState(() {
-      _isLoading = false;
-    });
+    final success = await authProvider.login(
+      userName: _userController.text.trim(),
+      password: _passController.text.trim(),
+    );
 
-    final username = _userController.text.trim();
-    final password = _passController.text.trim();
+    setState(() => _isLoading = false);
 
-    if (mounted) {
-      // ✅ Save username and token in AuthProvider
-      context.read<AuthProvider>().login(
-        userName: username,
-        password: password,
-      );
+    if (!mounted) return;
+
+    if (success) {
+      // جلب بيانات الطفل بعد تسجيل الدخول
+      final parentId = authProvider.parentId;
+      if (parentId != null) {
+        await babyProvider.fetchBabyByParentId(parentId);
+      }
+
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Welcome, $username! 👶'),
+          content: Text('Welcome! 👶'),
           backgroundColor: Colors.teal.shade700,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -91,8 +95,21 @@ class _LoginPageState extends State<LoginPage> {
         ),
       );
 
-      // Navigate to home
-      Navigator.pushReplacementNamed(context, '/home');
+      Navigator.pushReplacementNamed(context, 'Home');
+    } else {
+      // عرض رسالة الخطأ
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            authProvider.errorMessage ?? 'Login failed. Please try again.',
+          ),
+          backgroundColor: Colors.red.shade700,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
     }
   }
 
@@ -105,7 +122,7 @@ class _LoginPageState extends State<LoginPage> {
       body: Container(
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage("assets/background_babycare.jpg"),
+            image: AssetImage("assets/background.jpg"),
             fit: BoxFit.cover,
           ),
         ),
@@ -114,7 +131,8 @@ class _LoginPageState extends State<LoginPage> {
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight: mq.size.height - mq.padding.top - mq.padding.bottom,
+                minHeight:
+                    mq.size.height - mq.padding.top - mq.padding.bottom,
               ),
               child: IntrinsicHeight(
                 child: Column(
@@ -194,9 +212,7 @@ class _LoginPageState extends State<LoginPage> {
                                   color: Colors.teal.shade700,
                                 ),
                                 onPressed: () {
-                                  setState(() {
-                                    _obscure = !_obscure;
-                                  });
+                                  setState(() => _obscure = !_obscure);
                                 },
                               ),
                             ),
@@ -241,30 +257,31 @@ class _LoginPageState extends State<LoginPage> {
                                 backgroundColor: Colors.teal.shade800,
                                 disabledBackgroundColor: Colors.teal.shade300,
                                 elevation: 3,
-                                shadowColor: Colors.teal.withOpacity(0.3),
+                                shadowColor:
+                                    Colors.teal.withOpacity(0.3),
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16.0),
                                 ),
                               ),
                               child: _isLoading
                                   ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  valueColor:
-                                  AlwaysStoppedAnimation<Color>(
-                                      Colors.white),
-                                  strokeWidth: 2,
-                                ),
-                              )
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                                Colors.white),
+                                        strokeWidth: 2,
+                                      ),
+                                    )
                                   : const Text(
-                                'Login',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
+                                      'Login',
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                             ),
                           ),
                         ],

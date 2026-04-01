@@ -1,55 +1,89 @@
 import 'package:flutter/material.dart';
-
-class Reminder {
-  String reminname;
-  DateTime date;
-  Color categoryColor;
-  String? groupId;
-//String remindescrption;
-  Reminder({
-    required this.reminname,
-    required this.date,
-    required this.categoryColor,
-    this.groupId,
-  });
-}
-
+import 'package:babycare/services/reminder_service.dart';
+import 'package:babycare/models/reminder_model.dart';
+///هذا الكود يحفظ التغييرات لتبقى في السيرفر يعني حتى يتم حذفها 
+///و السابق كان يحفظها و عند غلق الهاتف تختفي 
 class ReminderProvider with ChangeNotifier {
-  // قائمة التذكيرات
-  final List<Reminder> _reminders = [];
+  List<ReminderModel> _reminders = [];
+  bool isLoading = false;
+  String? errorMessage;
 
-  //  للحصول على التذكيرات من أي صفحة
-  List<Reminder> get reminders => _reminders;
+  List<ReminderModel> get reminders => _reminders;
 
-  //  إضافة تذكير جديد
-  void addReminder(Reminder reminder) {
-    _reminders.add(reminder);
-    notifyListeners(); // يخبر كل الصفحات أن البيانات تغيرت
-  }
+  // جلب كل التذكيرات من السيرفر عند فتح صفة التذكيرات 
+  Future<void> fetchReminders(int babyId) async {
+    isLoading = true;
+    errorMessage = null;
+    notifyListeners();
 
-  //  حذف تذكير محدد
-  void removeReminder(Reminder reminder) {
-    _reminders.remove(reminder);
+    _reminders = await ReminderService.getRemindersByBabyId(babyId);
+
+    isLoading = false;
     notifyListeners();
   }
 
-  //  حذف كل التذكيرات لمجموعة معينة (مثلاً الأدوية اليومية)
-  void removeGroupReminders(String groupId) {
-    _reminders.removeWhere((r) => r.groupId == groupId);
+  // إضافة تذكير جديد
+  Future<bool> addReminder({
+    required String title,
+    required String reminderType,
+    required String reminderDate,
+    String? recurrencePattern,
+    required int babyId,
+  }) async {
+    isLoading = true;
     notifyListeners();
-  }
 
-  //  تعديل تذكير
-  void updateReminder(int index, Reminder newReminder) {
-    if (index >= 0 && index < _reminders.length) {
-      _reminders[index] = newReminder;
-      notifyListeners();
+    final success = await ReminderService.addReminder(
+      title: title,
+      reminderType: reminderType,
+      reminderDate: reminderDate,
+      recurrencePattern: recurrencePattern,
+      babyId: babyId,
+    );
+
+    if (success) {
+      // نجلب القائمة من جديد بعد الإضافة
+      await fetchReminders(babyId);
     }
+
+    isLoading = false;
+    notifyListeners();
+    return success;
   }
 
-  //  مسح كل التذكيرات
-  void clearReminders() {
-    _reminders.clear();
-    notifyListeners();
+  // حذف تذكير
+  Future<bool> deleteReminder(int reminderId, int babyId) async {
+    final success = await ReminderService.deleteReminder(reminderId);
+
+    if (success) {
+      await fetchReminders(babyId);
+    }
+
+    return success;
+  }
+
+  // تعديل تذكير
+  Future<bool> updateReminder({
+    required int reminderId,
+    required String title,
+    required String reminderType,
+    required String reminderDate,
+    String? recurrencePattern,
+    required int babyId,
+  }) async {
+    final success = await ReminderService.updateReminder(
+      reminderId: reminderId,
+      title: title,
+      reminderType: reminderType,
+      reminderDate: reminderDate,
+      recurrencePattern: recurrencePattern,
+      babyId: babyId,
+    );
+
+    if (success) {
+      await fetchReminders(babyId);
+    }
+
+    return success;
   }
 }

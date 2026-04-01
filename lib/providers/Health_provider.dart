@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:babycare/services/health_service.dart';
+import 'package:babycare/models/health_record_model.dart';
+
+// الوسط بين home & history يحمل البيانات من السيرفر و يحدثها تلقائيا كل 5 ثواني
 
 class Health with ChangeNotifier {
-
   double? temp;
   double? heartRate;
   double? breathing;
@@ -10,82 +13,92 @@ class Health with ChangeNotifier {
   List<double> heartRateHistory = [];
   List<double> breathingHistory = [];
 
-  // ─── Constructor: loads dummy data automatically for testing ──────────────
-  Health() {
-    _loadDummyData();
+  String? tempStatus;
+  String? heartRateStatus;
+  String? healthAlert;
+
+  bool isLoading = false;
+
+  int? _babyId;
+
+  // بدء التحديث التلقائي كل 5 ثوانٍ
+  void startMonitoring(int babyId) {
+    _babyId = babyId;
+
+    // جلب البيانات فوراً أول مرة
+    fetchHealthRecords();
+
+    // ثم كل 5 ثوانٍ تلقائياً
+    HealthService.startAutoRefresh(
+      babyId: babyId,
+      onData: (records) {
+        _updateFromRecords(records);
+      },
+    );
   }
 
-  void _loadDummyData() {
-    // 30 fake temperature values (°C) — normal range ~36.5 to 38.5
-    tempHistory = [
-      36.5, 36.7, 37.0, 37.2, 36.9, 36.6, 37.5,
-      38.0, 37.8, 37.3, 36.8, 36.5, 37.1, 37.4,
-      38.2, 37.6, 36.9, 36.7, 37.0, 37.3, 37.8,
-      38.1, 37.5, 37.2, 36.8, 36.6, 37.0, 37.4,
-      37.9, 37.1,
-    ];
-
-    // 30 fake heart rate values (bpm) — normal range ~60 to 100
-    heartRateHistory = [
-      72, 75, 78, 80, 76, 73, 85,
-      88, 82, 79, 74, 71, 77, 83,
-      90, 86, 78, 74, 76, 80, 84,
-      89, 83, 79, 75, 72, 77, 81,
-      87, 80,
-    ].map((e) => e.toDouble()).toList();
-
-    // 30 fake oxygen values (%) — normal range ~95 to 100
-    breathingHistory = [
-      98.0, 97.5, 98.2, 99.0, 97.8, 98.5, 96.5,
-      97.0, 98.3, 99.1, 97.6, 98.8, 97.2, 98.0,
-      96.8, 97.5, 98.6, 99.0, 97.4, 98.1, 97.9,
-      96.6, 97.3, 98.7, 99.2, 97.7, 98.4, 97.1,
-      98.9, 97.8,
-    ];
-
-    // Set current values to the last reading
-    temp        = tempHistory.last;
-    heartRate   = heartRateHistory.last;
-    breathing   = breathingHistory.last;
+  // إيقاف التحديث عند الخروج من الصفحة
+  void stopMonitoring() {
+    HealthService.stopAutoRefresh();
   }
 
+  // جلب البيانات يدوياً
+  Future<void> fetchHealthRecords() async {
+    if (_babyId == null) return;
 
-  // Method to update temperature
-  void updateTemp(double newTemp) {
-    temp = newTemp;
-    tempHistory.add(newTemp);
+    isLoading = true;
     notifyListeners();
-  }
-  // Method to update heart rate
 
-  void updateHeartRate(double newRate) {
-    heartRate = newRate;
-    heartRateHistory.add(newRate);
-    notifyListeners();
-  }
-  // Method to update breathing
-  void updateBreathing(double newBreathing) {
-    breathing = newBreathing;
-    breathingHistory.add(newBreathing);
-    notifyListeners();
-  }
-//  Optional: Update all values at once
-  void updateFromAPI(Map<String, double> data) {
-    temp = data['temp'];
-    heartRate = data['heartRate'];
-    breathing = data['breathing'];
+    final records = await HealthService.getHealthRecords(_babyId!);
+    _updateFromRecords(records);
+
+    isLoading = false;
     notifyListeners();
   }
 
-  // ─── Call this when backend is ready to clear dummy data ─────────────────
-  /*void clearDummyData() {
-    tempHistory.clear();
-    heartRateHistory.clear();
-    breathingHistory.clear();
-    temp      = null;
-    heartRate = null;
-    breathing = null;
+  // جلب السجلات حسب التاريخ للرسوم البيانية في History
+  Future<void> fetchByDateRange({
+    required String startDate,
+    required String endDate,
+  }) async {
+    isLoading = true;
     notifyListeners();
-  }*/
 
+    final records = await HealthService.getHealthRecordsByDateRange(
+      startDate: startDate,
+      endDate: endDate,
+    );
+    _updateFromRecords(records);
+
+    isLoading = false;
+    notifyListeners();
+  }
+
+  /// تحديث البيانات من السجلات القادمة
+  /// تأخذ قائمة السجلات وترتبها من الأقدم للأحدث، تملأ التاريخ للرسوم البيانية، وتضع آخر قراءة كقيمة حالية.
+  void _updateFromRecords(List<HealthRecordModel> records) {
+    if (records.isEmpty) return;
+     // ترتيب السجلات من الأقدم للأحدث
+    records.sort((a, b) => a.recordedAt.compareTo(b.recordedAt));
+     // تحديث التاريخ للرسوم البيانية
+    tempHistory = records
+        .where((r) => r.temperature != null)
+        .map((r) => r.temperature!)
+        .toList();
+
+    heartRateHistory = records
+        .where((r) => r.heartRate != null)
+        .map((r) => r.heartRate!.toDouble())
+        .toList();
+
+    // آخر قراءة هي القيمة الحالية
+    final latest = records.last;
+    temp = latest.temperature;
+    heartRate = latest.heartRate?.toDouble();
+    tempStatus = latest.temperatureStatus;
+    heartRateStatus = latest.heartRateStatus;
+    healthAlert = latest.healthAlert;
+
+    notifyListeners();
+  }
 }

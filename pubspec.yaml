@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  dio: ^5.4.0
+  shared_preferences: ^2.2.2
   provider: ^6.1.2
   animated_text_kit: ^4.2.2
   font_awesome_flutter: ^10.7.0
