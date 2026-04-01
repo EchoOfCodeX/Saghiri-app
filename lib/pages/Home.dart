@@ -19,11 +19,30 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  int get ageYear => 
-    (context.watch<BabyInfoProvider>().ageInMonths / 12).floor();
-int get ageMonth => 
-    context.watch<BabyInfoProvider>().ageInMonths % 12;
+  int get ageYear =>
+      (context.watch<BabyInfoProvider>().ageInMonths / 12).floor();
+  int get ageMonth =>
+      context.watch<BabyInfoProvider>().ageInMonths % 12;
   int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // بدء التحديث التلقائي للعلامات الحيوية عند فتح الصفحة
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final babyId = context.read<BabyInfoProvider>().babyId;
+      if (babyId != null) {
+        context.read<Health>().startMonitoring(babyId);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    // إيقاف التحديث عند الخروج من الصفحة
+    context.read<Health>().stopMonitoring();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
