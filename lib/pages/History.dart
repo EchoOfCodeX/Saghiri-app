@@ -17,7 +17,42 @@ class History extends StatefulWidget {
 class _HistoryState extends State<History> {
   // المتغير الذي يخزن النطاق الزمني المختار حاليا
   DateRangeType _selectedRange = DateRangeType.today;
+ @override
+ // جلب البيانات عند تحميل الصفحة بناءً على النطاق الزمني الافتراضي
+void initState() {
+  super.initState();
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    _fetchData();
+  });
+}
 
+void _fetchData() {
+  final health = context.read<Health>();
+  final now = DateTime.now();
+
+  switch (_selectedRange) {
+    case DateRangeType.today:
+      health.fetchByDateRange(
+        startDate: now.toIso8601String().split('T')[0],
+        endDate: now.toIso8601String().split('T')[0],
+      );
+      break;
+    case DateRangeType.last7:
+      health.fetchByDateRange(
+        startDate: now.subtract(const Duration(days: 7))
+            .toIso8601String().split('T')[0],
+        endDate: now.toIso8601String().split('T')[0],
+      );
+      break;
+    case DateRangeType.last30:
+      health.fetchByDateRange(
+        startDate: now.subtract(const Duration(days: 30))
+            .toIso8601String().split('T')[0],
+        endDate: now.toIso8601String().split('T')[0],
+      );
+      break;
+  }
+}
   // ─── Filter list based on selected range ─────────────────────────────────
   List<double> _filterValues(List<double> values) {
     if (values.isEmpty) return []; // إذا لم توجد بيانات يتم إرجاع قائمة فارغة
@@ -180,7 +215,10 @@ class _HistoryState extends State<History> {
   Widget _rangeChip(String label, DateRangeType type) {
     final bool isSelected = _selectedRange == type;
     return GestureDetector(
-      onTap: () => setState(() => _selectedRange = type),
+     onTap: () {
+       setState(() => _selectedRange = type);
+       _fetchData();
+     },
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),

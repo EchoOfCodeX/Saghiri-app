@@ -77,9 +77,9 @@ class _LoginPageState extends State<LoginPage> {
 
     if (success) {
       // جلب بيانات الطفل بعد تسجيل الدخول
-      final parentId = authProvider.parentId;
-      if (parentId != null) {
-        await babyProvider.fetchBabyByParentId(parentId);
+      final babyId  = authProvider.parentId;
+      if (babyId  != null) {
+        await babyProvider.fetchBabyBybabyId(babyId );
       }
 
       if (!mounted) return;

@@ -3,13 +3,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClient {
   static const String baseUrl =
-      'https://baby-care-backend-production.up.railway.app/api';
+      'https://baby-care-backend-production.up.railway.app/api/api';
 
   static final Dio _dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 10),
+      connectTimeout: const Duration(seconds: 30),
+      receiveTimeout: const Duration(seconds: 30),
       headers: {'Content-Type': 'application/json'},
     ),
   );
@@ -39,21 +39,50 @@ class ApiClient {
 
   // طلب GET
   static Future<Response> get(String endpoint) async {
-    return await _dio.get(endpoint);
+    
+      print(' GET Request: ${_dio.options.baseUrl}$endpoint'); 
+      try {// للمراقبة
+      return await _dio.get(endpoint);
+    } on DioException catch (e) {
+      print(' Dio Error: ${e.response?.statusCode} - ${e.response?.data}');
+      rethrow; // إعادة رمي الخطأ لالتقاطه في الـ Provider
+    }
   }
 
   // طلب POST
   static Future<Response> post(String endpoint, Map<String, dynamic> body) async {
-    return await _dio.post(endpoint, data: body);
+    
+      print(' POST Request: ${_dio.options.baseUrl}$endpoint');
+      print(' Body: $body'); 
+    try {
+      return await _dio.post(endpoint, data: body);
+    } on DioException catch (e) {
+      print(' Dio Error: ${e.response?.statusCode} - ${e.response?.data}');
+      rethrow;
+    }
   }
 
   // طلب PUT
   static Future<Response> put(String endpoint, Map<String, dynamic> body) async {
-    return await _dio.put(endpoint, data: body);
+      print(' Body: $body'); 
+      print(' PUT Request: ${_dio.options.baseUrl}$endpoint');
+      try {
+      return await _dio.put(endpoint, data: body);
+    } on DioException catch (e) {
+      print(' Dio Error: ${e.response?.statusCode} - ${e.response?.data}');
+      rethrow;
+    }
   }
-
   // طلب DELETE
   static Future<Response> delete(String endpoint) async {
-    return await _dio.delete(endpoint);
+    
+    
+      print(' DELETE Request: ${_dio.options.baseUrl}$endpoint');
+      try {
+      return await _dio.delete(endpoint);
+    } on DioException catch (e) {
+      print(' Dio Error: ${e.response?.statusCode} - ${e.response?.data}');
+      rethrow;
+    }
   }
 }

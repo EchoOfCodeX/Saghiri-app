@@ -26,13 +26,13 @@ class BabyModel {    //تحديد بيانات الطفل
   //تحويل جيسون لي تجي من السيرفر الى babyModal
   factory BabyModel.fromJson(Map<String, dynamic> json) {
     return BabyModel(
-      id: json['id'],
-      firstName: json['firstName'],
-      lastName: json['lastName'],
-      gender: json['gender'],
-      birthDate: json['birthDate'],
-      parentId: json['parentId'],
-      ageInMonths: json['ageInMonths'],
+      id: int.tryParse(json['id'].toString()) ?? 0,
+      firstName: json['firstName'] ?? '',
+      lastName: json['lastName'] ?? '',
+      gender: json['gender'] ?? '',
+      birthDate: json['birthDate'] ?? '',
+      parentId:  int.tryParse(json['parentId'].toString()) ?? 0,
+      ageInMonths: json['ageInMonths'] ?? 0,
       latestTemperature: json['latestTemperature']?.toDouble(),
       latestHeartRate: json['latestHeartRate'],
     );

@@ -16,15 +16,15 @@ class BabyInfoProvider with ChangeNotifier {
   String get gender => _baby?.gender ?? '';
   int get ageInMonths => _baby?.ageInMonths ?? 0;
 
-  /// جلب بيانات الطفل من السيرفر عن طريق parentId في تسجل الدخول 
+  /// جلب بيانات الطفل من السيرفر عن طريق babyId في تسجل الدخول 
   /// و في تسجيل الخروج تمسح البيانات من الذاكرة 
-  Future<void> fetchBabyByParentId(int parentId) async {
+  Future<void> fetchBabyBybabyId(int babyId) async {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
 
     try {
-      final response = await ApiClient.get('/babies/parent/$parentId');
+      final response = await ApiClient.get('/babies/$babyId');
       final List data = response.data['data'];
 
       if (data.isNotEmpty) {
@@ -106,3 +106,4 @@ class BabyInfoProvider with ChangeNotifier {
     notifyListeners();
   }
 }
+

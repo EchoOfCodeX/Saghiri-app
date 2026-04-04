@@ -374,6 +374,8 @@ class _SettingsState extends State<Setting> {
               child:
               const Text("Cancel", style: TextStyle(color: Colors.black))),
           ElevatedButton(
+
+
             onPressed: () {
               provider.updateChildLastName(controller.text);
               Navigator.pop(context);
@@ -515,11 +517,14 @@ class _SettingsState extends State<Setting> {
                 onPressed: () => Navigator.pop(context),
                 child: const Text("Cancel",
                     style: TextStyle(color: Colors.black))),
-            ElevatedButton(
-              onPressed: () {
+            ElevatedButton (
+              onPressed: () async{
                 final authProvider = context.read<AuthProvider>();
-                bool success = authProvider.changePassword(
-                    oldController.text, newController.text);
+                // تغيير كلمة المرور :
+                final success = await authProvider.changePassword(
+                oldPassword: oldController.text,
+                newPassword: newController.text,
+                  );
                 if (success) {
                   ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(

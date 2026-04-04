@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/services/auth_service.dart';
+import 'package:babycare/core/api_client.dart';
+
 
 class AuthProvider with ChangeNotifier {
   String? _userName;
@@ -34,7 +36,7 @@ class AuthProvider with ChangeNotifier {
     if (result['success']) {
       _userName = result['username'];
       _token = result['token'];
-      _parentId = result['parentId'];
+      _parentId = result['babyId'];
       notifyListeners();
       return true;
     } else {
@@ -45,37 +47,37 @@ class AuthProvider with ChangeNotifier {
   }
 
   // إنشاء حساب جديد
-  Future<bool> register({
-    required String firstName,
-    required String lastName,
-    required String password,
-    required String birthDate,
-    required String gender,
-  }) async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
+  //Future<bool> register({
+   // required String firstName,
+   // required String lastName,
+   // required String password,
+  //  required String gender,
+   // required String birthDate,
+  //}) async {
+   // _isLoading = true;
+  //  _errorMessage = null;
+   // notifyListeners();
 
-    final result = await AuthService.register(
-      firstName: firstName,
-      lastName: lastName,
-      password: password,
-      birthDate: birthDate,
-      gender: gender,
-    );
+    //final result = await AuthService.register(
+     // firstName: firstName,
+      //lastName: lastName,
+      //password: password,
+      //gender: gender,
+      //birthDate: birthDate
+  //  );
 
-    _isLoading = false;
+    //_isLoading = false;
 
-    if (result['success']) {
-      _parentId = result['parentId'];
-      notifyListeners();
-      return true;
-    } else {
-      _errorMessage = result['message'];
-      notifyListeners();
-      return false;
-    }
-  }
+   // if (result['success']) {
+     // _parentId = int.tryParse(result['parentId'].toString());
+     // notifyListeners();
+     // return true;
+   // } else {
+    //  _errorMessage = result['message'];
+    //  notifyListeners();
+    //  return false;
+   // }
+  //}
 
   // تسجيل الخروج
   Future<void> logout() async {
@@ -85,9 +87,36 @@ class AuthProvider with ChangeNotifier {
     _parentId = null;
     notifyListeners();
   }
-  // تغيير كلمة المرور (مؤقتاً محلياً)
-  bool changePassword(String oldPassword, String newPassword) {
-    // سنربطها بالسيرفر لاحقاً
+
+  void setUserName(String name) {
+  _userName = name;
+  notifyListeners();
+}
+  
+  // 
+  // تغيير كلمة المرور - ربط حقيقي مع السيرفر
+Future<bool> changePassword({
+  required String oldPassword,
+  required String newPassword,
+}) async {
+  
+  // يمكن إرجاع true مؤقتاً مع طباعة رسالة
+  try {
+    
+    //  '/api/babies/${_parentId}/password' او
+    await ApiClient.put(
+      'parents/$_parentId/password',  // التاكد من الendpoint 
+      {
+        'oldPassword': oldPassword,
+        'newPassword': newPassword,
+      },
+    );
     return true;
+  } catch (e) {
+    _errorMessage = 'Failed to change password: ${e.toString()}';
+    notifyListeners();
+    return false;
   }
 }
+}
+
