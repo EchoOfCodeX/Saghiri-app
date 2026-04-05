@@ -66,7 +66,7 @@ class AuthService {
       //تنظيف البيانات
       final String cleanedFirstName = firstName.trim();
       final String cleanedLastName = lastName.trim();
-      final String username = '$cleanedFirstName $cleanedLastName';
+      
 
       // الخطوة 1: تسجيل الطفل في السيرفر
       final response = await ApiClient.post('/auth/register', {
@@ -89,7 +89,7 @@ class AuthService {
 
       // الخطوة 2: تسجيل الدخول تلقائياً للحصول على التوكن
 
-      //final String username = '$firstName $lastName'; // استبدلتها لأنه ربما قد يكون هناك مسافات زائدة في الاسم أو اللقب مما يجعل ال endpoint يرفض الطلب بسبب عدم تطابق البيانات مع ما تم تسجيله
+      final String username = '$cleanedFirstName$cleanedLastName'.toLowerCase(); // فتاة الباك قالت هذا
       final loginResponse = await ApiClient.post('/auth/login', {
         'username': username,
         'password': password,

@@ -27,7 +27,7 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
 
     final result = await AuthService.login(
-      username: userName,
+      username: userName.toLowerCase().replaceAll(' ', ''),
       password: password,
     );
 
