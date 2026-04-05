@@ -17,7 +17,7 @@ class AuthService {
       // حفظ التوكن تلقائياً
       await ApiClient.setToken(data['accessToken']);
        // معالجة آمنة للـ id (String أو int)
-      final rawId = data['baby']?['id'] ?? data['parent']?['id'] ?? data['id'];
+      final rawId = data['parent']?['id'] ?? data['id'];
       final babyId = rawId is int 
           ? rawId 
           : int.tryParse(rawId.toString()) ?? 0;
@@ -27,7 +27,7 @@ class AuthService {
         'success': true,
         'token': data['accessToken'],
         'babyId': babyId,
-        'username': data['baby']?['firstName'] ?? username,
+        'username': data['parent']?['username'] ?? username,
       };
     } catch (e) {
       return {

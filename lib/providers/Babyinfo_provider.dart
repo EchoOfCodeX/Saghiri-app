@@ -22,17 +22,13 @@ class BabyInfoProvider with ChangeNotifier {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
-
+    // قراءة البيانات كobject
     try {
       final response = await ApiClient.get('/babies/$babyId');
-      final List data = response.data['data'];
-
-      if (data.isNotEmpty) {
-        _baby = BabyModel.fromJson(data.first);
-      }
-    } catch (e) {
+      _baby = BabyModel.fromJson(response.data['data']);
+      } catch (e) {
       errorMessage = ' can not get baby data';
-    }
+     }
 
     isLoading = false;
     notifyListeners();

@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:babycare/core/colors.dart';
-import 'package:babycare/core/api_client.dart';
 import 'package:babycare/services/auth_service.dart';
 import 'package:provider/provider.dart';
 import 'package:babycare/providers/auth_provider.dart';
@@ -28,13 +27,13 @@ class _SignUpPageState extends State<SignUpPage> {
 
   String? _gender;
   bool _obscure = true;
-
+  bool _isLoading = false;
   @override
   // function to see if the information is null or not
   void dispose() {
     _childNameController.dispose();
     _childLastNameController.dispose();
-    _emailController.dispose();
+    //_emailController.dispose();
     _passController.dispose();
     _yearController.dispose();
     _monthController.dispose();
@@ -369,101 +368,94 @@ class _SignUpPageState extends State<SignUpPage> {
                           SizedBox(
                             width: double.infinity,
                             height: 54,
+                            // إظهار مؤشر التحميل
                             child: ElevatedButton(
-                              onPressed: () async {
-                              // إظهار مؤشر التحميل
-                               showDialog(
-                               context: context,
-                               barrierDismissible: false,
-                               builder: (_) => const Center(child: CircularProgressIndicator()),
-                           );
+                            onPressed: _isLoading ? null : () async {
+                            if (!(_formKey.currentState?.validate() ?? false)) return;
 
-                           try {
-                            if (_formKey.currentState?.validate() ?? false) {
-                                // تجهيز تاريخ الميلاد بالصيغة الصحيحة YYYY-MM-DD
-                              final year = _yearController.text.trim();
-                              final month = _monthController.text.trim().padLeft(2, '0');
-                              final day = _dayController.text.trim().padLeft(2, '0');
-                              final birthDate = '$year-$month-$day';
+                            setState(() => _isLoading = true);
 
-                             // تجهيز بيانات الطفل
-                             final result = await AuthService.registerBaby(
-                             firstName: _childNameController.text.trim(),
-                             lastName: _childLastNameController.text.trim(),
-                             password: _passController.text.trim(),
-                             gender: _gender?.toUpperCase() == 'GIRL' ? 'FEMALE' : 'MALE',
-                             birthDate: birthDate,
-                             );
-                            // إرسال الطلب للسيرفر
-                            
+                                try {
+                                   final year = _yearController.text.trim();
+                                   final month = _monthController.text.trim().padLeft(2, '0');
+                                    final day = _dayController.text.trim().padLeft(2, '0');
+                                    final birthDate = '$year-$month-$day';
 
-                            // إغلاق مؤشر التحميل
-                             if (mounted) Navigator.pop(context);
+                                    final result = await AuthService.registerBaby(
+                                    firstName: _childNameController.text.trim(),
+                                      lastName: _childLastNameController.text.trim(),
+                                         password: _passController.text.trim(),
+                                       gender: _gender?.toUpperCase() == 'GIRL' ? 'FEMALE' : 'MALE',
+                                       birthDate: birthDate,
+                                       );
 
-                             if (result['success']) {
-                              if (mounted) {
-                                final baby = BabyModel.fromJson(result['baby']);
-                                context.read<BabyInfoProvider>().setBaby(baby);
-                                context.read<AuthProvider>().setUserName(
-                                '${_childNameController.text.trim()} ${_childLastNameController.text.trim()}',
-                                );
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                content: Text(
-                                'Account created for ${_childNameController.text.trim()} 👶',
-                                ),
-                                backgroundColor: Colors.teal.shade800,
-                                behavior: SnackBarBehavior.floating,
-                                shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10)),
-                                ),
-                              );
-                               Navigator.pushReplacementNamed(context, 'Home');
-                              }
-                              } else {
-                               if (mounted) {
-                               ScaffoldMessenger.of(context).showSnackBar(
+                                       if (!mounted) return;
+                                       setState(() => _isLoading = false);
+
+                                        if (result['success']) {
+                                        final baby = BabyModel.fromJson(result['baby']);
+                                         context.read<BabyInfoProvider>().setBaby(baby);
+                                        context.read<AuthProvider>().setUserName(
+                                      '${_childNameController.text.trim()} ${_childLastNameController.text.trim()}',
+                                           );
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(
+                                           content: Text(
+                                           'Account created for ${_childNameController.text.trim()} 👶',
+                                             ),
+                                            backgroundColor: Colors.teal.shade800,
+                                            behavior: SnackBarBehavior.floating,
+                                            shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(10)),
+                                    ),
+                                 );
+                             Navigator.pushReplacementNamed(context, 'Home');
+                             } else {
+                              ScaffoldMessenger.of(context).showSnackBar(
                                SnackBar(
-                               content: Text(result['message'] ?? 'Registration failed.'),
-                               backgroundColor: Colors.red.shade700,
-                               behavior: SnackBarBehavior.floating,
-                               ),
-                             );
-                            }
-                           }
-                          }
-                             } catch (e) {
-                           // إغلاق مؤشر التحميل
-                           if (mounted) Navigator.pop(context);
-    
-                          // عرض رسالة الخطأ
-                           ScaffoldMessenger.of(context).showSnackBar(
-                           SnackBar(
-                            content: Text('Registration failed: ${e.toString()}'),
-                            backgroundColor: Colors.red.shade700,
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                               ),
-                             ),
-                            );
-                             }
-                           },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.teal.shade900,
-                                elevation: 3,
-                                shadowColor: Colors.teal.withOpacity(0.3),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16.0),
+                                       content: Text(result['message'] ?? 'Registration failed.'),
+                                      backgroundColor: Colors.red.shade700,
+                                      behavior: SnackBarBehavior.floating,
+                                     ),
+                                   );
+                                 }
+                                  } catch (e) {
+                                     if (!mounted) return;
+                                      setState(() => _isLoading = false);
+                                     ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                    content: Text('Registration failed: ${e.toString()}'),
+                                    backgroundColor: Colors.red.shade700,
+                                     behavior: SnackBarBehavior.floating,
+                                    ),
+                                   );
+                                }
+                             },
+                               style: ElevatedButton.styleFrom(
+                               backgroundColor: Colors.teal.shade900,
+                               disabledBackgroundColor: Colors.teal.shade300,
+                               elevation: 3,
+                               shadowColor: Colors.teal.withOpacity(0.3),
+                               shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16.0),
                                 ),
-                              ),
-                              child: const Text(
-                                'Create Account',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.white,
+                               ),
+                                 child: _isLoading
+                                 ? const SizedBox(
+                                 width: 20,
+                                 height: 20,
+                                 child: CircularProgressIndicator(
+                                 valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                 strokeWidth: 2,
+                                  ),
+                                    )
+                                   : const Text(
+                                   'Create Account',
+                                    style: TextStyle(
+                                    fontSize: 18,
+                                    color: Colors.white,
                                   fontWeight: FontWeight.w600,
-                                ),
+                                 ),
                               ),
                             ),
                           ),
