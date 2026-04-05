@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClient {
   static const String baseUrl =
-      'https://baby-care-backend-production.up.railway.app/api/api';
+      'https://baby-care-backend-production.up.railway.app/api';
 
   static final Dio _dio = Dio(
     BaseOptions(
