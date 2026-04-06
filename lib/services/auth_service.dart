@@ -21,12 +21,10 @@ class AuthService {
       final babyId = rawId is int 
           ? rawId 
           : int.tryParse(rawId.toString()) ?? 0;
-
-
       return {
         'success': true,
         'token': data['accessToken'],
-        'babyId': babyId,
+        'parentId': babyId,
         'username': data['parent']?['username'] ?? username,
       };
     } catch (e) {
@@ -79,7 +77,6 @@ class AuthService {
         // الكود الجديد مع تنظيف البيانات
         'firstName': cleanedFirstName,
         'lastName': cleanedLastName,
-
         'gender': gender,
         'birthDate': birthDate,
         'password': password,

@@ -3,13 +3,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClient {
   static const String baseUrl =
-      'https://baby-care-backend-production.up.railway.app/api';
+      'https://baby-care-backend.onrender.com/api';
 
   static final Dio _dio = Dio(
     BaseOptions(
       baseUrl: baseUrl,
-      connectTimeout: const Duration(seconds: 30),
-      receiveTimeout: const Duration(seconds: 30),
+      connectTimeout: const Duration(seconds: 10 ),
+      receiveTimeout: const Duration(seconds: 10 ),
       headers: {'Content-Type': 'application/json'},
     ),
   )..interceptors.add(

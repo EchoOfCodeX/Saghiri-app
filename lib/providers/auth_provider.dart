@@ -36,7 +36,7 @@ class AuthProvider with ChangeNotifier {
     if (result['success']) {
       _userName = result['username'];
       _token = result['token'];
-      _parentId = result['babyId'];
+      _parentId = result['parentId'];
       notifyListeners();
       return true;
     } else {

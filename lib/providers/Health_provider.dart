@@ -12,6 +12,7 @@ class Health with ChangeNotifier {
   List<double> tempHistory = [];
   List<double> heartRateHistory = [];
   List<double> breathingHistory = [];
+  List<double> spo2History = [];
 
   String? tempStatus;
   String? heartRateStatus;
@@ -91,6 +92,11 @@ class Health with ChangeNotifier {
         .map((r) => r.heartRate!.toDouble())
         .toList();
 
+    spo2History = records
+    .where((r) => r.spo2 != null)
+    .map((r) => r.spo2!)
+    .toList();
+
     // آخر قراءة هي القيمة الحالية
     final latest = records.last;
     temp = latest.temperature;
@@ -98,6 +104,7 @@ class Health with ChangeNotifier {
     tempStatus = latest.temperatureStatus;
     heartRateStatus = latest.heartRateStatus;
     healthAlert = latest.healthAlert;
+    breathing = latest.spo2;
 
     notifyListeners();
   }

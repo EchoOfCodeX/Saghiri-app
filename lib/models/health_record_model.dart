@@ -8,6 +8,7 @@ class HealthRecordModel {
   final int babyId;
   final String? temperatureStatus;
   final String? heartRateStatus;
+  final double? spo2; //قيمة مضافة و هي نسبة الاكسجين في الدم 
 
   HealthRecordModel({
     required this.id,
@@ -18,6 +19,7 @@ class HealthRecordModel {
     required this.babyId,
     this.temperatureStatus,
     this.heartRateStatus,
+    this.spo2,
   });
 
   factory HealthRecordModel.fromJson(Map<String, dynamic> json) {
@@ -30,6 +32,7 @@ class HealthRecordModel {
       babyId: json['babyId'],
       temperatureStatus: json['temperatureStatus'],
       heartRateStatus: json['heartRateStatus'],
+      spo2: json['spo2']?.toDouble(),
     );
   }
 
@@ -39,6 +42,7 @@ class HealthRecordModel {
       'temperature': temperature,
       'heartRate': heartRate,
       'babyId': babyId,
+      'spo2': spo2,
     };
   }
 }
