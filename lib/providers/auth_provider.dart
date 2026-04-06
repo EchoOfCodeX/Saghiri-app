@@ -1,17 +1,27 @@
 import 'package:flutter/material.dart';
 
 class AuthProvider with ChangeNotifier {
-  String? _userName = "Amina";
-  String? _password = "1234";
-  String? _token = "dummy_token";
+  String? _userName;
+  String? _password;
+  String? _token;
 
   String? get userName => _userName;
+
+  // This is the "Switch" that controls which page the user sees
   bool get isAuthenticated => _token != null;
 
   void login({required String userName, required String password}) {
     _userName = userName;
     _password = password;
     _token = "dummy_token";
+    notifyListeners();
+  }
+
+  // New SignUp method: Once called, isAuthenticated becomes true
+  void signUp({required String userName, required String password}) {
+    _userName = userName;
+    _password = password;
+    _token = "dummy_token"; // Automatically "logs in" after sign up
     notifyListeners();
   }
 

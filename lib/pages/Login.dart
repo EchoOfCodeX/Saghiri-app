@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'Singup.dart';
+import 'Home.dart';
 import 'package:babycare/providers/auth_provider.dart';
 import 'package:babycare/core/colors.dart';
 
@@ -92,7 +93,7 @@ class _LoginPageState extends State<LoginPage> {
       );
 
       // Navigate to home
-      Navigator.pushReplacementNamed(context, '/home');
+      Navigator.pushReplacementNamed(context, '/Home');
     }
   }
 
@@ -171,10 +172,10 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return "Please enter your username";
+                                return "Please enter your username is formed first name and the last name";
                               }
                               if (value.trim().length < 3) {
-                                return "Username must be at least 3 characters";
+                                return "Username must be composed from first name and last name ";
                               }
                               return null;
                             },
