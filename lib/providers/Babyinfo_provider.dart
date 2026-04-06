@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:babycare/core/api_client.dart';
 import 'package:babycare/models/baby_model.dart';
+
 ///هذا يحمل بيانات الطفل و يخليها متاحة
-/// في جميع انحاء التطبيق و وين تحتاجها الصفحات 
+/// في جميع انحاء التطبيق و وين تحتاجها الصفحات
 class BabyInfoProvider with ChangeNotifier {
   BabyModel? _baby;
   bool isLoading = false;
@@ -16,19 +17,22 @@ class BabyInfoProvider with ChangeNotifier {
   String get gender => _baby?.gender ?? '';
   int get ageInMonths => _baby?.ageInMonths ?? 0;
 
-  /// جلب بيانات الطفل من السيرفر عن طريق babyId في تسجل الدخول 
-  /// و في تسجيل الخروج تمسح البيانات من الذاكرة 
-  Future<void> fetchBabyBybabyId(int babyId) async {
+  /// جلب بيانات الطفل من السيرفر عن طريق babyId في تسجل الدخول
+  /// و في تسجيل الخروج تمسح البيانات من الذاكرة
+  Future<void> fetchBabyBybabyId(int parentId) async {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
     // قراءة البيانات كobject
     try {
-      final response = await ApiClient.get('/babies/$babyId');
-      _baby = BabyModel.fromJson(response.data['data']);
-      } catch (e) {
+      final response = await ApiClient.get('/babies/parent/$parentId');
+      final List data = response.data['data'];
+      if (data.isNotEmpty) {
+        _baby = BabyModel.fromJson(response.data['data']);
+      }
+    } catch (e) {
       errorMessage = ' can not get baby data';
-     }
+    }
 
     isLoading = false;
     notifyListeners();
@@ -45,6 +49,7 @@ class BabyInfoProvider with ChangeNotifier {
     _baby = null;
     notifyListeners();
   }
+
   // تحديث الاسم محلياً
   void updateChildName(String newName) {
     if (_baby == null) return;
@@ -102,4 +107,3 @@ class BabyInfoProvider with ChangeNotifier {
     notifyListeners();
   }
 }
-
