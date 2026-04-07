@@ -197,35 +197,40 @@ class _HomeContentState extends State<HomeContent> {
               return Column(
                 children: [
                   Row(
+                    // 1. This distributes the cards evenly to the edges
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Your original card design
-                      _buildCard(
+                      Expanded(child:_buildCard(
                         context,
                         "Temperature",
                         "${health.temp ?? '-'} °C",
                         FontAwesomeIcons.thermometerThreeQuarters,
                         tempStatus(health.temp ?? 0),
                       ),
-                      const SizedBox(width: 10),
-                      _buildCard(
+                      ),
+                      const SizedBox(width: 16),
+
+                      // 2. REMOVE the SizedBox(width: 10) that was here
+                      Expanded(child:  _buildCard(
                         context,
                         "Heart Rate",
                         "${health.heartRate ?? '-'} bmp",
                         FontAwesomeIcons.heartbeat,
                         heartStatus(health.heartRate ?? 0),
                       ),
+                      )
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  Center(
-                    child: _buildCard(
-                      context,
-                      "Breathing",
-                      "${health.breathing ?? '-'} rpm",
-                      FontAwesomeIcons.lungs,
-                      breathStatus(health.breathing ?? 0),
-                    ),
+
+                  const SizedBox(height: 10),
+                  // Breathing card remains centered
+                  _buildCard(
+                    context,
+                    "Breathing",
+                    "${health.breathing ?? '-'} rpm",
+                    FontAwesomeIcons.lungs,
+                    breathStatus(health.breathing ?? 0),
                   ),
                 ],
               );
