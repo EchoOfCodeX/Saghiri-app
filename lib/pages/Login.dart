@@ -79,7 +79,9 @@ class _LoginPageState extends State<LoginPage> {
       // جلب بيانات الطفل بعد تسجيل الدخول
       final babyId  = authProvider.parentId;
       if (babyId  != null) {
-        await babyProvider.fetchBabyBybabyId(babyId );
+        if (babyId != null && babyId > 0) {
+         await babyProvider.fetchBabyByParentId(babyId);
+       }  // ✅ الاسم الصحيح للدالة
       }
 
 

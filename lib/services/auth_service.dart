@@ -36,82 +36,76 @@ class AuthService {
   }
   
   // تسجيل الطفل لأول مرة
-  static Future<Map<String, dynamic>> registerBaby({
-    required String firstName,
-    required String lastName,
-    required String password,
-    required String gender,
-    required String birthDate,
-  }) async {
-    try {
-
-      // التحقق من البيانات _______محاولة اكتشاف الأخطاء أثناء التسجيل_________//
-      if(firstName.trim().isEmpty || lastName.trim().isEmpty) {
-        // التحقق من أن الإسم واللقب ليسا فارغين " " مما قد يجعل ال endpoint يرفض الطلب بسبب عدم وجود بيانات كافية 
-        return {
-          'success': false,
-          'message': 'First name and last name cannot be empty.',
-        };
-      }
-      if(password.length < 6) {
-        // التحقق من أن كلمة المرور ليست قصيرة جداً مما قد يجعل ال endpoint يرفض الطلب بسبب ضعف كلمة المرور 
-        return {
-          'success': false,
-          'message': 'Password must be at least 6 characters long.',
-        };
-      }
-
-      //تنظيف البيانات
-      final String cleanedFirstName = firstName.trim();
-      final String cleanedLastName = lastName.trim();
-      
-
-      // الخطوة 1: تسجيل الطفل في السيرفر
-      final response = await ApiClient.post('/auth/register', {
-        //___________________________ محاولة إكتشاف الخطأ أثناء إرسال البيانات للتسجيل_________//
-        //الكود السابق
-        // 'firstName': firstName,
-        // 'lastName': lastName,
-        //___________________________
-        
-        // الكود الجديد مع تنظيف البيانات
-        'firstName': cleanedFirstName,
-        'lastName': cleanedLastName,
-        'gender': gender,
-        'birthDate': birthDate,
-        'password': password,
-      });
-
-      final data = response.data['data'];
-
-      // الخطوة 2: تسجيل الدخول تلقائياً للحصول على التوكن
-
-      final String username = '$cleanedFirstName$cleanedLastName'.toLowerCase(); // فتاة الباك قالت هذا
-      final loginResponse = await ApiClient.post('/auth/login', {
-        'username': username,
-        'password': password,
-      });
-      
-      // نتحقق من التوكن
-      if(loginResponse.data['accessToken'] == null) {
-        return {
-          'success': false,
-          'message': 'Failed to retrieve access token after registration.',
-        };
-      }
-      await ApiClient.setToken(loginResponse.data['accessToken']);
-
-      return {
-        'success': true,
-        'baby': data,
-      };
-    } catch (e) {
-      return {
-        'success': false,
-        'message': e.toString(),
-      };
+  // تسجيل الطفل لأول مرة - نسخة مُصححة
+static Future<Map<String, dynamic>> registerBaby({
+  required String firstName,
+  required String lastName,
+  required String password,
+  required String gender,
+  required String birthDate,
+}) async {
+  try {
+    // تنظيف البيانات
+    final cleanedFirstName = firstName.trim();
+    final cleanedLastName = lastName.trim();
+    // ملاحظة: الـ username في السيرفر = "firstNamelastName" (بدون مسافة)
+    final username = '${cleanedFirstName.toLowerCase()}${cleanedLastName.toLowerCase()}';
+    
+    if (password.length < 6) {
+      return {'success': false, 'message': 'Password too short'};
     }
+
+    // ✅ الخطوة 1: تسجيل حساب الوالد (الذي يمثل الطفل في هذا التطبيق)
+    final registerResponse = await ApiClient.post('/auth/register', {
+      'username': username,
+      'firstName': cleanedFirstName,
+      'lastName': cleanedLastName,
+      'gender': gender,  // FEMALE/MALE
+      'birthDate': birthDate,
+      'password': password,
+    });
+
+    // استخراج معرف الوالد من الرد
+    final registerData = registerResponse.data['data'] ?? registerResponse.data;
+    final parentId = registerData['id'] is int 
+        ? registerData['id'] 
+        : int.tryParse(registerData['id'].toString()) ?? 0;
+
+    // ✅ الخطوة 2: تسجيل الدخول تلقائياً للحصول على التوكن
+    final loginResponse = await ApiClient.post('/auth/login', {
+      'username': username,
+      'password': password,
+    });
+
+    if (loginResponse.data['accessToken'] == null) {
+      return {'success': false, 'message': 'Failed to get token'};
+    }
+
+    // حفظ التوكن
+    await ApiClient.setToken(loginResponse.data['accessToken']);
+
+    // ✅ الخطوة 3: إنشاء سجل الطفل (مهم جداً!)
+    // نستخدم التوكن الذي حصلنا عليه للتو
+    final babyResponse = await ApiClient.post('/babies', {
+      'firstName': cleanedFirstName,
+      'lastName': cleanedLastName,
+      'gender': gender,
+      'birthDate': birthDate,
+      'parentId': parentId,
+    });
+
+    final babyData = babyResponse.data['data'] ?? babyResponse.data;
+
+    return {
+      'success': true,
+      'baby': babyData,  // ✅ نعيد بيانات الطفل الحقيقية
+      'parentId': parentId,
+    };
+
+  } catch (e) {
+    return {'success': false, 'message': e.toString()};
   }
+}
 
 
   // تسجيل الخروج

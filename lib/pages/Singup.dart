@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:babycare/core/colors.dart';
 import 'package:babycare/services/auth_service.dart';
@@ -6,6 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:babycare/providers/auth_provider.dart';
 import 'package:babycare/providers/Babyinfo_provider.dart';
 import 'package:babycare/models/baby_model.dart';
+import 'package:flutter/material.dart' show Navigator;
+import 'package:babycare/pages/Home.dart';  // ✅ استيراد صفحة Home
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -21,24 +22,149 @@ class _SignUpPageState extends State<SignUpPage> {
   final _childLastNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passController = TextEditingController();
-  final _yearController = TextEditingController(); // For baby's birth year
-  final _monthController = TextEditingController(); // For baby's birth month
-  final _dayController = TextEditingController(); // For baby's birth day
+  final _yearController = TextEditingController();
+  final _monthController = TextEditingController();
+  final _dayController = TextEditingController();
 
   String? _gender;
   bool _obscure = true;
   bool _isLoading = false;
+
   @override
-  // function to see if the information is null or not
   void dispose() {
     _childNameController.dispose();
     _childLastNameController.dispose();
-    //_emailController.dispose();
     _passController.dispose();
     _yearController.dispose();
     _monthController.dispose();
     _dayController.dispose();
     super.dispose();
+  }
+
+  // ─── الدالة الجديدة ───────────────────────────────────────────────────────
+    Future<void> _handleSignUp() async {
+    if (_isLoading) return;
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    print('🟢 [1/6] Starting signup flow...');
+    setState(() => _isLoading = true);
+
+    try {
+      // 1. تجهيز البيانات
+      final firstName = _childNameController.text.trim();
+      final lastName = _childLastNameController.text.trim();
+      final password = _passController.text.trim();
+      final gender = (_gender ?? 'girl').toUpperCase() == 'GIRL' ? 'FEMALE' : 'MALE';
+      
+      final year = _yearController.text.trim();
+      final month = _monthController.text.trim().padLeft(2, '0');
+      final day = _dayController.text.trim().padLeft(2, '0');
+      final birthDate = '$year-$month-$day';
+
+      print('🟢 [2/6] Data prepared: $firstName $lastName');
+
+      // 2. استدعاء التسجيل (مرة واحدة فقط)
+      final result = await AuthService.registerBaby(
+        firstName: firstName,
+        lastName: lastName,
+        password: password,
+        gender: gender,
+        birthDate: birthDate,
+      );
+
+      print('🟢 [3/6] AuthService result: success=${result['success']}');
+
+      if (!mounted) {
+        print('❌ [4/6] Widget unmounted, aborting');
+        return;
+      }
+      setState(() => _isLoading = false);
+
+      if (result['success']) {
+        print('🟢 [4/6] Registration successful, processing baby data...');
+        
+        // 3. معالجة بيانات الطفل بأمان
+        try {
+          final babyData = result['baby'];
+          if (babyData != null) {
+            print('🟢 [5/6] Creating BabyModel...');
+            final baby = BabyModel.fromJson(babyData);
+            context.read<BabyInfoProvider>().setBaby(baby);
+            print('✅ BabyModel created successfully');
+          }
+        } catch (e) {
+          print('⚠️ BabyModel parsing skipped (non-critical): $e');
+          // لا نوقف العملية إذا فشل تحويل النموذج
+        }
+
+        // 4. تحديث اسم المستخدم
+        context.read<AuthProvider>().setUserName('$firstName$lastName');
+
+        // 5. عرض رسالة النجاح
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Welcome $firstName! 👶'),
+              backgroundColor: Colors.teal.shade800,
+              behavior: SnackBarBehavior.floating,
+              duration: Duration(seconds: 2),
+            ),
+          );
+          
+        }
+        
+        
+        // 6. الانتقال لصفحة Home (مع تحقق إضافي)
+        if (mounted) {
+          print('🟢 [6/6] Attempting navigation to Home...');
+          
+          // تأخير بسيط لضمان ظهور الـ SnackBar أولاً
+          await Future.delayed(Duration(milliseconds: 300));
+          
+          if (mounted) {
+            try {
+              Navigator.pushReplacementNamed(context, 'Home');
+              print('✅ Navigation triggered');
+            } catch (e) {
+              print('❌ Navigation failed: $e');
+              // محاولة بديلة
+              Navigator.pushNamedAndRemoveUntil(
+                context, 
+                'Home', 
+                (route) => false,
+              );
+            }
+          }
+        }
+        
+      } else {
+        print('❌ Registration failed: ${result['message']}');
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result['message'] ?? 'Registration failed'),
+              backgroundColor: Colors.red.shade700,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
+
+    } catch (e, stack) {
+      print('💥 Unexpected error in _handleSignUp: $e');
+      print('📍 Stack trace: $stack');
+      
+      if (mounted) {
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: ${e.toString()}'),
+            backgroundColor: Colors.red.shade700,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 
   InputDecoration _inputDecoration({
@@ -56,12 +182,12 @@ class _SignUpPageState extends State<SignUpPage> {
       ),
     );
   }
-  // function that organize the age
+
   String _calculateAge() {
     final yearText = _yearController.text.trim();
     final monthText = _monthController.text.trim();
     final dayText = _dayController.text.trim();
-  // trim function remove space
+
     if (yearText.isEmpty || monthText.isEmpty || dayText.isEmpty) {
       return '';
     }
@@ -77,7 +203,7 @@ class _SignUpPageState extends State<SignUpPage> {
       final ageInDays = difference.inDays;
 
       if (ageInDays < 0) return 'Invalid date';
-// now he calculate the
+
       if (ageInDays < 30) {
         return '$ageInDays days';
       } else if (ageInDays < 365) {
@@ -102,15 +228,8 @@ class _SignUpPageState extends State<SignUpPage> {
     final mq = MediaQuery.of(context);
 
     return Scaffold(
-      backgroundColor:BabyCareColors.primaryGreen ,
-      body:
-      Container(
-        /*decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage("assets/background.jpg"),
-            fit: BoxFit.cover,
-          ),
-        ),*/
+      backgroundColor: BabyCareColors.primaryGreen,
+      body: Container(
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -122,8 +241,6 @@ class _SignUpPageState extends State<SignUpPage> {
                 child: Column(
                   children: [
                     const SizedBox(height: 40),
-
-                    // App Title
                     Text(
                       'Baby Care',
                       style: TextStyle(
@@ -140,7 +257,6 @@ class _SignUpPageState extends State<SignUpPage> {
                       ),
                     ),
                     const SizedBox(height: 10),
-
                     Text(
                       'Create your baby\'s profile',
                       style: TextStyle(
@@ -150,13 +266,10 @@ class _SignUpPageState extends State<SignUpPage> {
                       ),
                     ),
                     const SizedBox(height: 35),
-
-                    // Form
                     Form(
                       key: _formKey,
                       child: Column(
                         children: [
-                          // Baby Name
                           TextFormField(
                             controller: _childNameController,
                             decoration: _inputDecoration(
@@ -164,11 +277,11 @@ class _SignUpPageState extends State<SignUpPage> {
                               hint: "Baby Name",
                             ),
                             validator: (v) =>
-                            v == null || v.trim().isEmpty ? "Enter your baby name" : null,
+                                v == null || v.trim().isEmpty
+                                    ? "Enter your baby name"
+                                    : null,
                           ),
                           const SizedBox(height: 20),
-
-                          // Family Name
                           TextFormField(
                             controller: _childLastNameController,
                             decoration: _inputDecoration(
@@ -176,11 +289,11 @@ class _SignUpPageState extends State<SignUpPage> {
                               hint: "Family Name",
                             ),
                             validator: (v) =>
-                            v == null || v.trim().isEmpty ? "Enter the family name" : null,
+                                v == null || v.trim().isEmpty
+                                    ? "Enter the family name"
+                                    : null,
                           ),
                           const SizedBox(height: 20),
-
-                          // Baby's Date of Birth Section
                           Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(16),
@@ -193,7 +306,8 @@ class _SignUpPageState extends State<SignUpPage> {
                               children: [
                                 Row(
                                   children: [
-                                    Icon(Icons.cake, color: Colors.teal.shade600),
+                                    Icon(Icons.cake,
+                                        color: Colors.teal.shade600),
                                     const SizedBox(width: 8),
                                     Text(
                                       'Baby\'s Date of Birth',
@@ -208,7 +322,6 @@ class _SignUpPageState extends State<SignUpPage> {
                                 const SizedBox(height: 12),
                                 Row(
                                   children: [
-                                    // Day Field
                                     Expanded(
                                       child: TextFormField(
                                         controller: _dayController,
@@ -217,18 +330,26 @@ class _SignUpPageState extends State<SignUpPage> {
                                           hintText: 'Day',
                                           filled: true,
                                           fillColor: Colors.teal.shade50,
-                                          contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 12,
+                                                  horizontal: 12),
                                           border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(12),
+                                            borderRadius:
+                                                BorderRadius.circular(12),
                                             borderSide: BorderSide.none,
                                           ),
                                         ),
                                         validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
+                                          if (value == null ||
+                                              value.trim().isEmpty) {
                                             return "Day required";
                                           }
-                                          final day = int.tryParse(value.trim());
-                                          if (day == null || day < 1 || day > 31) {
+                                          final day =
+                                              int.tryParse(value.trim());
+                                          if (day == null ||
+                                              day < 1 ||
+                                              day > 31) {
                                             return "Invalid day";
                                           }
                                           return null;
@@ -236,7 +357,6 @@ class _SignUpPageState extends State<SignUpPage> {
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    // Month Field
                                     Expanded(
                                       child: TextFormField(
                                         controller: _monthController,
@@ -245,18 +365,26 @@ class _SignUpPageState extends State<SignUpPage> {
                                           hintText: 'Month',
                                           filled: true,
                                           fillColor: Colors.teal.shade50,
-                                          contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 12,
+                                                  horizontal: 12),
                                           border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(12),
+                                            borderRadius:
+                                                BorderRadius.circular(12),
                                             borderSide: BorderSide.none,
                                           ),
                                         ),
                                         validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
+                                          if (value == null ||
+                                              value.trim().isEmpty) {
                                             return "Month required";
                                           }
-                                          final month = int.tryParse(value.trim());
-                                          if (month == null || month < 1 || month > 12) {
+                                          final month =
+                                              int.tryParse(value.trim());
+                                          if (month == null ||
+                                              month < 1 ||
+                                              month > 12) {
                                             return "Invalid month";
                                           }
                                           return null;
@@ -264,7 +392,6 @@ class _SignUpPageState extends State<SignUpPage> {
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    // Year Field
                                     Expanded(
                                       child: TextFormField(
                                         controller: _yearController,
@@ -273,19 +400,28 @@ class _SignUpPageState extends State<SignUpPage> {
                                           hintText: 'Year',
                                           filled: true,
                                           fillColor: Colors.teal.shade50,
-                                          contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                  vertical: 12,
+                                                  horizontal: 12),
                                           border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(12),
+                                            borderRadius:
+                                                BorderRadius.circular(12),
                                             borderSide: BorderSide.none,
                                           ),
                                         ),
                                         validator: (value) {
-                                          if (value == null || value.trim().isEmpty) {
+                                          if (value == null ||
+                                              value.trim().isEmpty) {
                                             return "Year required";
                                           }
-                                          final year = int.tryParse(value.trim());
-                                          final currentYear = DateTime.now().year;
-                                          if (year == null || year < 2000 || year > currentYear) {
+                                          final year =
+                                              int.tryParse(value.trim());
+                                          final currentYear =
+                                              DateTime.now().year;
+                                          if (year == null ||
+                                              year < 2000 ||
+                                              year > currentYear) {
                                             return "Invalid year";
                                           }
                                           return null;
@@ -295,7 +431,6 @@ class _SignUpPageState extends State<SignUpPage> {
                                   ],
                                 ),
                                 const SizedBox(height: 8),
-                                // Show calculated age
                                 if (_calculateAge().isNotEmpty)
                                   Container(
                                     padding: const EdgeInsets.all(8),
@@ -306,7 +441,8 @@ class _SignUpPageState extends State<SignUpPage> {
                                     child: Row(
                                       children: [
                                         Icon(Icons.info_outline,
-                                            color: Colors.teal.shade700, size: 16),
+                                            color: Colors.teal.shade700,
+                                            size: 16),
                                         const SizedBox(width: 6),
                                         Text(
                                           'Age: ${_calculateAge()}',
@@ -323,8 +459,6 @@ class _SignUpPageState extends State<SignUpPage> {
                             ),
                           ),
                           const SizedBox(height: 20),
-
-                          // Gender
                           DropdownButtonFormField<String>(
                             decoration: _inputDecoration(
                               icon: Icons.transgender,
@@ -332,18 +466,17 @@ class _SignUpPageState extends State<SignUpPage> {
                             ),
                             initialValue: _gender,
                             items: const [
-                              DropdownMenuItem(value: "girl", child: Text("Girl")),
-                              DropdownMenuItem(value: "boy", child: Text("Boy")),
+                              DropdownMenuItem(
+                                  value: "girl", child: Text("Girl")),
+                              DropdownMenuItem(
+                                  value: "boy", child: Text("Boy")),
                             ],
                             onChanged: (v) => setState(() => _gender = v),
-                            validator: (v) => v == null ? "Choose the gender" : null,
+                            validator: (v) =>
+                                v == null ? "Choose the gender" : null,
                           ),
                           const SizedBox(height: 20),
-
-
                           const SizedBox(height: 20),
-
-                          // Password
                           TextFormField(
                             controller: _passController,
                             obscureText: _obscure,
@@ -353,115 +486,58 @@ class _SignUpPageState extends State<SignUpPage> {
                             ).copyWith(
                               suffixIcon: IconButton(
                                 icon: Icon(
-                                  _obscure ? Icons.visibility : Icons.visibility_off,
+                                  _obscure
+                                      ? Icons.visibility
+                                      : Icons.visibility_off,
                                   color: Colors.teal.shade900,
                                 ),
-                                onPressed: () => setState(() => _obscure = !_obscure),
+                                onPressed: () =>
+                                    setState(() => _obscure = !_obscure),
                               ),
                             ),
                             validator: (v) =>
-                            v != null && v.length < 6 ? "The password is too short" : null,
+                                v != null && v.length < 6
+                                    ? "The password is too short"
+                                    : null,
                           ),
                           const SizedBox(height: 30),
-
-                          // Sign Up Button
                           SizedBox(
                             width: double.infinity,
                             height: 54,
-                            // إظهار مؤشر التحميل
+                            // ─── التعديل الوحيد: استخدام _handleSignUp ───
                             child: ElevatedButton(
-                            onPressed: _isLoading ? null : () async {
-                            if (!(_formKey.currentState?.validate() ?? false)) return;
-
-                            setState(() => _isLoading = true);
-
-                                try {
-                                   final year = _yearController.text.trim();
-                                   final month = _monthController.text.trim().padLeft(2, '0');
-                                    final day = _dayController.text.trim().padLeft(2, '0');
-                                    final birthDate = '$year-$month-$day';
-
-                                    final result = await AuthService.registerBaby(
-                                    firstName: _childNameController.text.trim(),
-                                      lastName: _childLastNameController.text.trim(),
-                                         password: _passController.text.trim(),
-                                       gender: _gender?.toUpperCase() == 'GIRL' ? 'FEMALE' : 'MALE',
-                                       birthDate: birthDate,
-                                       );
-
-                                       if (!mounted) return;
-                                       setState(() => _isLoading = false);
-
-                                        if (result['success']) {
-                                        final baby = BabyModel.fromJson(result['baby']);
-                                         context.read<BabyInfoProvider>().setBaby(baby);
-                                        context.read<AuthProvider>().setUserName(
-                                      '${_childNameController.text.trim()} ${_childLastNameController.text.trim()}',
-                                           );
-                                          ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(
-                                           content: Text(
-                                           'Account created for ${_childNameController.text.trim()} 👶',
-                                             ),
-                                            backgroundColor: Colors.teal.shade800,
-                                            behavior: SnackBarBehavior.floating,
-                                            shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(10)),
-                                    ),
-                                 );
-                             Navigator.pushReplacementNamed(context, 'Home');
-                             } else {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                               SnackBar(
-                                       content: Text(result['message'] ?? 'Registration failed.'),
-                                      backgroundColor: Colors.red.shade700,
-                                      behavior: SnackBarBehavior.floating,
-                                     ),
-                                   );
-                                 }
-                                  } catch (e) {
-                                     if (!mounted) return;
-                                      setState(() => _isLoading = false);
-                                     ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                    content: Text('Registration failed: ${e.toString()}'),
-                                    backgroundColor: Colors.red.shade700,
-                                     behavior: SnackBarBehavior.floating,
-                                    ),
-                                   );
-                                }
-                             },
-                               style: ElevatedButton.styleFrom(
-                               backgroundColor: Colors.teal.shade900,
-                               disabledBackgroundColor: Colors.teal.shade300,
-                               elevation: 3,
-                               shadowColor: Colors.teal.withOpacity(0.3),
-                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16.0),
+                              onPressed: _isLoading ? null : _handleSignUp,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.teal.shade900,
+                                disabledBackgroundColor: Colors.teal.shade300,
+                                elevation: 3,
+                                shadowColor: Colors.teal.withOpacity(0.3),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16.0),
                                 ),
-                               ),
-                                 child: _isLoading
-                                 ? const SizedBox(
-                                 width: 20,
-                                 height: 20,
-                                 child: CircularProgressIndicator(
-                                 valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                 strokeWidth: 2,
-                                  ),
-                                    )
-                                   : const Text(
-                                   'Create Account',
-                                    style: TextStyle(
-                                    fontSize: 18,
-                                    color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                 ),
                               ),
+                              child: _isLoading
+                                  ? const SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        valueColor:
+                                            AlwaysStoppedAnimation<Color>(
+                                                Colors.white),
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Text(
+                                      'Create Account',
+                                      style: TextStyle(
+                                        fontSize: 18,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
                             ),
                           ),
                           const SizedBox(height: 20),
-
-                          // Back to Login Link
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [

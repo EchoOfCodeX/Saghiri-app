@@ -17,9 +17,9 @@ class BabyInfoProvider with ChangeNotifier {
   String get gender => _baby?.gender ?? '';
   int get ageInMonths => _baby?.ageInMonths ?? 0;
 
-  /// جلب بيانات الطفل من السيرفر عن طريق babyId في تسجل الدخول
+  /// جلب بيانات الطفل من السيرفر عن طريق parentId في تسجل الدخول
   /// و في تسجيل الخروج تمسح البيانات من الذاكرة
-  Future<void> fetchBabyBybabyId(int parentId) async {
+  Future<void> fetchBabyByParentId(int parentId) async {
     isLoading = true;
     errorMessage = null;
     notifyListeners();
