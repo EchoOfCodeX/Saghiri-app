@@ -93,7 +93,7 @@ class _LoginPageState extends State<LoginPage> {
       );
 
       // Navigate to home
-      Navigator.pushReplacementNamed(context, '/Home');
+      Navigator.pushReplacementNamed(context, 'Home');
     }
   }
 
