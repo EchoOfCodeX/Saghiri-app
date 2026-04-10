@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'Singup.dart';
+import 'Home.dart';
 import 'package:babycare/providers/auth_provider.dart';
 import 'package:babycare/providers/Babyinfo_provider.dart';
 import 'package:babycare/core/colors.dart';
@@ -57,7 +58,7 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
-
+//api login
   Future<void> _handleLogin() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -76,15 +77,11 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) return;
 
     if (success) {
-      // جلب بيانات الطفل بعد تسجيل الدخول
+      // جلب بيانات الطفل بعد تسجيل الدخولapi
       final babyId  = authProvider.parentId;
-      if (babyId  != null) {
         if (babyId != null && babyId > 0) {
          await babyProvider.fetchBabyByParentId(babyId);
-       }  // ✅ الاسم الصحيح للدالة
-      }
-
-
+       }  //الاسم الصحيح للدالة
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -99,7 +96,7 @@ class _LoginPageState extends State<LoginPage> {
       );
 
       Navigator.pushReplacementNamed(context, 'Home');
-    } else {
+    } else {//api login error handling
       // عرض رسالة الخطأ
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -192,10 +189,10 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             validator: (value) {
                               if (value == null || value.trim().isEmpty) {
-                                return "Please enter your username";
+                                return "Please enter your username is formed first name and the last name";
                               }
                               if (value.trim().length < 3) {
-                                return "Username must be at least 3 characters";
+                                return "Username must be composed from first name and last name ";
                               }
                               return null;
                             },

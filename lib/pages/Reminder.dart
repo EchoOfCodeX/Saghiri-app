@@ -21,14 +21,14 @@ class _ReminderPageState extends State<ReminderPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {//api جلب التذكيرات عن فتح الصفحة 
       final babyId = context.read<BabyInfoProvider>().babyId;
       if (babyId != null) {
         context.read<ReminderProvider>().fetchReminders(babyId);
       }
     });
   }
-
+//
   void _showAddReminderOptions() {
     showDialog(
       context: context,

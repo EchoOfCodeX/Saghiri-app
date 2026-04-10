@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'package:babycare/core/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:flutter_markdown/flutter_markdown.dart'; // Add this import
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
+import 'package:provider/provider.dart';
+import 'package:babycare/providers/Babyinfo_provider.dart';
 
 class Ai extends StatefulWidget {
   const Ai({super.key});
@@ -15,13 +15,13 @@ class Ai extends StatefulWidget {
 
 class _AiState extends State<Ai> {
   final List<Map<String, String>> _messages = [
-    {'role': 'bot', 'text': 'Hello , how can I help you ?'}
+    {'role': 'bot', 'text': 'Hello, how can I help you?'}
   ];
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   bool _isLoading = false;
 
-  final String _apiUrl = 'https://baby-care-ai-api.onrender.com/chat';
+  final String _apiUrl = 'https://abla-t-baby-care-ai-api.hf.space/chat';
   final String _babyId = 'baby_001';
 
   Future<void> _sendMessage() async {
@@ -44,7 +44,7 @@ class _AiState extends State<Ai> {
           'message': text,
         }),
       );
-// the link 200 mean is the service between the front and ai is good
+
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         setState(() {
@@ -79,6 +79,9 @@ class _AiState extends State<Ai> {
 
   @override
   Widget build(BuildContext context) {
+    // استدعاء البيانات من الـ Provider
+    final babyInfo = context.watch<BabyInfoProvider>();
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Column(
@@ -91,7 +94,7 @@ class _AiState extends State<Ai> {
               itemBuilder: (context, index) {
                 final msg = _messages[index];
                 return msg['role'] == 'user'
-                    ? _buildUserBubble(msg['text']!)
+                    ? _buildUserBubble(msg['text']!, babyInfo) // تمرير babyInfo هنا
                     : _buildBotBubble(msg['text']!);
               },
             ),
@@ -114,6 +117,7 @@ class _AiState extends State<Ai> {
             "assets/icons/chat.png",
             width: 24,
             height: 24,
+            errorBuilder: (context, error, stackTrace) => const Icon(Icons.smart_toy, size: 24),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -139,8 +143,8 @@ class _AiState extends State<Ai> {
     );
   }
 
-  // USER BUBBLE
-  Widget _buildUserBubble(String message) {
+  // USER BUBBLE (تأخذ babyInfo كمعامل)
+  Widget _buildUserBubble(String message, BabyInfoProvider babyInfo) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Row(
@@ -165,11 +169,22 @@ class _AiState extends State<Ai> {
             ),
           ),
           const SizedBox(width: 8),
-          Image.asset(
-            "assets/icons/lion.png",
-            width: 24,
-            height: 24,
-          )
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: BabyCareColors.primaryGreen, width: 1.5),
+              image: DecorationImage(
+                image: AssetImage(
+                  babyInfo.gender == 'girl'
+                      ? 'assets/icons/Cat.jpg'
+                      : 'assets/lion-avatar.jpg',
+                ),
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -181,7 +196,7 @@ class _AiState extends State<Ai> {
       child: Row(
         children: [
           SizedBox(width: 15, height: 15, child: CircularProgressIndicator(strokeWidth: 2, color: BabyCareColors.secondGreen)),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           Text("AI is typing...", style: TextStyle(fontSize: 12, color: Colors.grey)),
         ],
       ),
@@ -202,7 +217,7 @@ class _AiState extends State<Ai> {
             child: TextField(
               controller: _controller,
               decoration: const InputDecoration(
-                hintText: "Always consult a doctor for specialized advice",
+                hintText: "Consult a doctor for advice",
                 hintStyle: TextStyle(color: BabyCareColors.secondGreen, fontSize: 12),
                 border: InputBorder.none,
               ),

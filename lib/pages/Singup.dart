@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+// Note: Ensure these paths match your project structure exactly
 import 'package:babycare/core/colors.dart';
 import 'package:babycare/services/auth_service.dart';
-import 'package:provider/provider.dart';
 import 'package:babycare/providers/auth_provider.dart';
 import 'package:babycare/providers/Babyinfo_provider.dart';
 import 'package:babycare/models/baby_model.dart';
 import 'package:flutter/material.dart' show Navigator;
-import 'package:babycare/pages/Home.dart';  // ✅ استيراد صفحة Home
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -18,9 +18,9 @@ class SignUpPage extends StatefulWidget {
 class _SignUpPageState extends State<SignUpPage> {
   final _formKey = GlobalKey<FormState>();
 
+  // Controllers
   final _childNameController = TextEditingController();
   final _childLastNameController = TextEditingController();
-  final _emailController = TextEditingController();
   final _passController = TextEditingController();
   final _yearController = TextEditingController();
   final _monthController = TextEditingController();
@@ -46,24 +46,20 @@ class _SignUpPageState extends State<SignUpPage> {
     if (_isLoading) return;
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    print('🟢 [1/6] Starting signup flow...');
+    print(' Starting signup ...');
     setState(() => _isLoading = true);
 
     try {
-      // 1. تجهيز البيانات
+      // تجهيز البيانات
       final firstName = _childNameController.text.trim();
       final lastName = _childLastNameController.text.trim();
       final password = _passController.text.trim();
       final gender = (_gender ?? 'girl').toUpperCase() == 'GIRL' ? 'FEMALE' : 'MALE';
-      
       final year = _yearController.text.trim();
       final month = _monthController.text.trim().padLeft(2, '0');
       final day = _dayController.text.trim().padLeft(2, '0');
       final birthDate = '$year-$month-$day';
-
-      print('🟢 [2/6] Data prepared: $firstName $lastName');
-
-      // 2. استدعاء التسجيل (مرة واحدة فقط)
+      // استدعاء التسجيل (مرة واحدة فقط)
       final result = await AuthService.registerBaby(
         firstName: firstName,
         lastName: lastName,
@@ -72,35 +68,32 @@ class _SignUpPageState extends State<SignUpPage> {
         birthDate: birthDate,
       );
 
-      print('🟢 [3/6] AuthService result: success=${result['success']}');
+      print(' AuthService result: success=${result['success']}, message=${result['message']}');
 
       if (!mounted) {
-        print('❌ [4/6] Widget unmounted, aborting');
         return;
       }
       setState(() => _isLoading = false);
 
-      if (result['success']) {
-        print('🟢 [4/6] Registration successful, processing baby data...');
+      if (result['success']) {// التسجيل ناجح
+        print(' Registration successful, processing baby data...');
         
-        // 3. معالجة بيانات الطفل بأمان
+        // معالجة بيانات الطفل بأمان
         try {
           final babyData = result['baby'];
           if (babyData != null) {
-            print('🟢 [5/6] Creating BabyModel...');
             final baby = BabyModel.fromJson(babyData);
             context.read<BabyInfoProvider>().setBaby(baby);
-            print('✅ BabyModel created successfully');
+            print(' BabyModel created successfully');
           }
         } catch (e) {
-          print('⚠️ BabyModel parsing skipped (non-critical): $e');
+          print(' BabyModel parsing skipped (non-critical): $e');
           // لا نوقف العملية إذا فشل تحويل النموذج
         }
-
-        // 4. تحديث اسم المستخدم
+        // تحديث اسم المستخدم
         context.read<AuthProvider>().setUserName('$firstName$lastName');
 
-        // 5. عرض رسالة النجاح
+        // عرض رسالة النجاح
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -114,19 +107,18 @@ class _SignUpPageState extends State<SignUpPage> {
         }
         
         
-        // 6. الانتقال لصفحة Home (مع تحقق إضافي)
+        // الانتقال لصفحة Home (مع تحقق إضافي)
         if (mounted) {
-          print('🟢 [6/6] Attempting navigation to Home...');
-          
+          print(' Attempting navigation to Home...');
           // تأخير بسيط لضمان ظهور الـ SnackBar أولاً
           await Future.delayed(Duration(milliseconds: 300));
           
           if (mounted) {
             try {
               Navigator.pushReplacementNamed(context, 'Home');
-              print('✅ Navigation triggered');
+              print(' Navigation triggered');
             } catch (e) {
-              print('❌ Navigation failed: $e');
+              print('Navigation failed: $e');
               // محاولة بديلة
               Navigator.pushNamedAndRemoveUntil(
                 context, 
@@ -138,7 +130,7 @@ class _SignUpPageState extends State<SignUpPage> {
         }
         
       } else {
-        print('❌ Registration failed: ${result['message']}');
+        print(' Registration failed: ${result['message']}');
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -151,8 +143,8 @@ class _SignUpPageState extends State<SignUpPage> {
       }
 
     } catch (e, stack) {
-      print('💥 Unexpected error in _handleSignUp: $e');
-      print('📍 Stack trace: $stack');
+      print('Unexpected error in _handleSignUp: $e');
+      print('Stack trace: $stack');
       
       if (mounted) {
         setState(() => _isLoading = false);
@@ -183,24 +175,30 @@ class _SignUpPageState extends State<SignUpPage> {
     );
   }
 
+  InputDecoration _innerDateDecoration(String hint) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: Colors.teal.shade50,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide.none,
+      ),
+    );
+  }
+
+  // Age Calculation Logic
   String _calculateAge() {
     final yearText = _yearController.text.trim();
     final monthText = _monthController.text.trim();
     final dayText = _dayController.text.trim();
 
-    if (yearText.isEmpty || monthText.isEmpty || dayText.isEmpty) {
-      return '';
-    }
+    if (yearText.isEmpty || monthText.isEmpty || dayText.isEmpty) return '';
 
     try {
-      final year = int.parse(yearText);
-      final month = int.parse(monthText);
-      final day = int.parse(dayText);
-
-      final birthDate = DateTime(year, month, day);
-      final now = DateTime.now();
-      final difference = now.difference(birthDate);
-      final ageInDays = difference.inDays;
+      final birthDate = DateTime(
+          int.parse(yearText), int.parse(monthText), int.parse(dayText));
+      final ageInDays = DateTime.now().difference(birthDate).inDays;
 
       if (ageInDays < 0) return 'Invalid date';
 
@@ -220,6 +218,22 @@ class _SignUpPageState extends State<SignUpPage> {
       }
     } catch (e) {
       return '';
+    }
+  }
+
+  // Check if baby is older than 3 years
+  bool _isTooOld() {
+    try {
+      final birthDate = DateTime(
+        int.parse(_yearController.text.trim()),
+        int.parse(_monthController.text.trim()),
+        int.parse(_dayController.text.trim()),
+      );
+      final ageInDays = DateTime.now().difference(birthDate).inDays;
+      // 3 years is approx 1095 days
+      return ageInDays > 1095;
+    } catch (e) {
+      return false;
     }
   }
 
@@ -542,18 +556,16 @@ class _SignUpPageState extends State<SignUpPage> {
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               Text(
-                                "Already have an account? ",
+                                'Already have an account? ',
                                 style: TextStyle(
                                   color: Colors.teal.shade800,
                                   fontSize: 16,
                                 ),
                               ),
                               GestureDetector(
-                                onTap: () {
-                                  Navigator.pop(context);
-                                },
+                                onTap: () => Navigator.pop(context),
                                 child: Text(
-                                  "Login",
+                                  'Login',
                                   style: TextStyle(
                                     color: Colors.teal.shade700,
                                     fontWeight: FontWeight.bold,

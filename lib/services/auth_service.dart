@@ -1,6 +1,13 @@
 import 'package:babycare/core/api_client.dart';
 
 class AuthService {
+   //  دالة مساعدة: تحويل آمن من String إلى int تعديل ::
+  static int _parseInt(dynamic value) {
+    if (value == null) return 0;
+    if (value is int) return value;           //  إذا كان int بالفعل، نرجعه
+    if (value is String) return int.tryParse(value) ?? 0;  //  إذا كان String، نحوله مباشرة
+    return 0;                                  //  أي نوع آخر نرجع 0
+  }
   // تسجيل الدخول
   static Future<Map<String, dynamic>> login({
     required String username,
@@ -16,15 +23,13 @@ class AuthService {
 
       // حفظ التوكن تلقائياً
       await ApiClient.setToken(data['accessToken']);
-       // معالجة آمنة للـ id (String أو int)
-      final rawId = data['parent']?['id'] ?? data['id'];
-      final babyId = rawId is int 
-          ? rawId 
-          : int.tryParse(rawId.toString()) ?? 0;
+       // معالجة آمنة للـ id (String أو int)تعديل ::
+      final parentId = _parseInt(data['parent']?['id'] ?? data['id']);
+
       return {
         'success': true,
         'token': data['accessToken'],
-        'parentId': babyId,
+        'parentId': parentId,
         'username': data['parent']?['username'] ?? username,
       };
     } catch (e) {
@@ -55,7 +60,7 @@ static Future<Map<String, dynamic>> registerBaby({
       return {'success': false, 'message': 'Password too short'};
     }
 
-    // ✅ الخطوة 1: تسجيل حساب الوالد (الذي يمثل الطفل في هذا التطبيق)
+    //  الخطوة 1: تسجيل حساب الوالد (الذي يمثل الطفل في هذا التطبيق)
     final registerResponse = await ApiClient.post('/auth/register', {
       'username': username,
       'firstName': cleanedFirstName,
@@ -65,13 +70,11 @@ static Future<Map<String, dynamic>> registerBaby({
       'password': password,
     });
 
-    // استخراج معرف الوالد من الرد
+    // استخراج parentId بشكل آمن (قد يكون String أو int)
     final registerData = registerResponse.data['data'] ?? registerResponse.data;
-    final parentId = registerData['id'] is int 
-        ? registerData['id'] 
-        : int.tryParse(registerData['id'].toString()) ?? 0;
+   final parentId = _parseInt(registerData['id']);
 
-    // ✅ الخطوة 2: تسجيل الدخول تلقائياً للحصول على التوكن
+    //  تسجيل الدخول تلقائياً للحصول على التوكن
     final loginResponse = await ApiClient.post('/auth/login', {
       'username': username,
       'password': password,
@@ -84,21 +87,21 @@ static Future<Map<String, dynamic>> registerBaby({
     // حفظ التوكن
     await ApiClient.setToken(loginResponse.data['accessToken']);
 
-    // ✅ الخطوة 3: إنشاء سجل الطفل (مهم جداً!)
+    //   إنشاء سجل الطفل في السيرفر باستخدام parentId الذي حصلنا عليه من تسجيل الوالد
     // نستخدم التوكن الذي حصلنا عليه للتو
     final babyResponse = await ApiClient.post('/babies', {
       'firstName': cleanedFirstName,
       'lastName': cleanedLastName,
       'gender': gender,
       'birthDate': birthDate,
-      'parentId': parentId,
+      'parentId': parentId.toString(), // تأكد من إرسال parentId ك String إذا كان السيرفر يتوقع ذلك
     });
 
     final babyData = babyResponse.data['data'] ?? babyResponse.data;
 
     return {
       'success': true,
-      'baby': babyData,  // ✅ نعيد بيانات الطفل الحقيقية
+      'baby': babyData,  //نعيد بيانات الطفل الحقيقية
       'parentId': parentId,
     };
 

@@ -15,7 +15,7 @@ class ReminderModel {
     this.recurrencePattern,
     required this.babyId,
   });
-
+//تحويل جيسون لي تجي من السيرفر الى ReminderModel
   factory ReminderModel.fromJson(Map<String, dynamic> json) {
     return ReminderModel(
       id: json['id'],
@@ -26,7 +26,7 @@ class ReminderModel {
       babyId: json['babyId'],
     );
   }
-
+// تحويل ال ReminderModel الى جيسون لارساله الى السيرفر
   Map<String, dynamic> toJson() {
     return {
       'reminderType': reminderType,

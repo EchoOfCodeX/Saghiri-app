@@ -16,6 +16,16 @@ class BabyInfoProvider with ChangeNotifier {
   String get childLastName => _baby?.lastName ?? '';
   String get gender => _baby?.gender ?? '';
   int get ageInMonths => _baby?.ageInMonths ?? 0;
+  String get readableAge {
+    if (ageInMonths < 12) {
+      return '$ageInMonths month${ageInMonths == 1 ? '' : 's'}';
+    }
+    int years = ageInMonths ~/ 12;
+    int months = ageInMonths % 12;
+    return months == 0
+        ? '$years year${years > 1 ? 's' : ''}'
+        : '$years year${years > 1 ? 's' : ''}, $months month${months > 1 ? 's' : ''}';
+  }
 
   /// جلب بيانات الطفل من السيرفر عن طريق parentId في تسجل الدخول
   /// و في تسجيل الخروج تمسح البيانات من الذاكرة
@@ -28,7 +38,8 @@ class BabyInfoProvider with ChangeNotifier {
       final response = await ApiClient.get('/babies/parent/$parentId');
       final List data = response.data['data'];
       if (data.isNotEmpty) {
-        _baby = BabyModel.fromJson(response.data['data']);
+        //  تصحيح: نأخذ أول عنصر من القائمة
+        _baby = BabyModel.fromJson(data.first);
       }
     } catch (e) {
       errorMessage = ' can not get baby data';
@@ -50,7 +61,7 @@ class BabyInfoProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // تحديث الاسم محلياً
+  // تحديث الاسم و اللقب و الجنس و العمر في الذاكرة و في السيرفر
   void updateChildName(String newName) {
     if (_baby == null) return;
     _baby = BabyModel(
@@ -65,6 +76,7 @@ class BabyInfoProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // تحديث اللقب
   void updateChildLastName(String newLastName) {
     if (_baby == null) return;
     _baby = BabyModel(
@@ -79,6 +91,7 @@ class BabyInfoProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  // تحديث الجنس
   void updateGender(String newGender) {
     if (_baby == null) return;
     _baby = BabyModel(
@@ -92,18 +105,45 @@ class BabyInfoProvider with ChangeNotifier {
     );
     notifyListeners();
   }
+  //تحديث العمر اذا اراد
+    void updateAgeInMonths(int newAge) {
+      if (_baby == null) return;
+      _baby = BabyModel(
+        id: _baby!.id,
+        firstName: _baby!.firstName,
+        lastName: _baby!.lastName,
+        gender: _baby!.gender,
+        birthDate: _baby!.birthDate,
+        parentId: _baby!.parentId,
+        ageInMonths: newAge,
+      );
+      notifyListeners();
+    }
+  // getter لتاريخ الميلاد
+DateTime get birthDate {
+  if (_baby == null) return DateTime.now();
+  return DateTime.tryParse(_baby!.birthDate) ?? DateTime.now();
+}
 
-  void updateAgeInMonths(int newAge) {
-    if (_baby == null) return;
-    _baby = BabyModel(
-      id: _baby!.id,
-      firstName: _baby!.firstName,
-      lastName: _baby!.lastName,
-      gender: _baby!.gender,
-      birthDate: _baby!.birthDate,
-      parentId: _baby!.parentId,
-      ageInMonths: newAge,
-    );
-    notifyListeners();
-  }
+// تحديث البيانات محلياً
+void updateProfile({
+  String? name,
+  String? lastName,
+  String? gender,
+  DateTime? dob,
+}) {
+  if (_baby == null) return;
+  _baby = BabyModel(
+    id: _baby!.id,
+    firstName: name ?? _baby!.firstName,
+    lastName: lastName ?? _baby!.lastName,
+    gender: gender ?? _baby!.gender,
+    birthDate: dob != null
+        ? '${dob.year}-${dob.month.toString().padLeft(2, '0')}-${dob.day.toString().padLeft(2, '0')}'
+        : _baby!.birthDate,
+    parentId: _baby!.parentId,
+    ageInMonths: _baby!.ageInMonths,
+  );
+  notifyListeners();
+}
 }

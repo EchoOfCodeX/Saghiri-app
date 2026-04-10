@@ -9,19 +9,22 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  dio: ^5.4.0
-  shared_preferences: ^2.2.2
+  # مكتبات البوت والبيانات
   provider: ^6.1.5+1
-  animated_text_kit: ^4.2.2
+  dio: ^5.4.0
+  http: ^1.6.0
+  shared_preferences: ^2.2.2
+  flutter_markdown: ^0.7.7+1
+  # مكتبات التصميم
   font_awesome_flutter: ^10.7.0
+  animated_text_kit: ^4.2.2
+  flutter_switch: ^0.3.2
+  cupertino_icons: ^1.0.8
+  flutter_svg: ^2.0.10
+  # مكتبات الحسابات والجداول
   table_calendar: ^3.0.9
   intl: ^0.18.0
-  flutter_switch: ^0.3.2
   fl_chart: ^0.70.0
-  flutter_svg: ^2.0.10
-  cupertino_icons: ^1.0.8
-  http: ^1.6.0
-  flutter_markdown: ^0.7.7+1
 
 dev_dependencies:
   flutter_test:
@@ -36,3 +39,5 @@ flutter:
     - assets/lion-avatar.jpg
     - assets/icons/lion.png
     - assets/icons/chat.png
+    - assets/icons/Cat.jpg
+    - assets/icons/cat.png

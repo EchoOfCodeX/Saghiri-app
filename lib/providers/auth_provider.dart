@@ -45,40 +45,6 @@ class AuthProvider with ChangeNotifier {
       return false;
     }
   }
-
-  // إنشاء حساب جديد
-  //Future<bool> register({
-   // required String firstName,
-   // required String lastName,
-   // required String password,
-  //  required String gender,
-   // required String birthDate,
-  //}) async {
-   // _isLoading = true;
-  //  _errorMessage = null;
-   // notifyListeners();
-
-    //final result = await AuthService.register(
-     // firstName: firstName,
-      //lastName: lastName,
-      //password: password,
-      //gender: gender,
-      //birthDate: birthDate
-  //  );
-
-    //_isLoading = false;
-
-   // if (result['success']) {
-     // _parentId = int.tryParse(result['parentId'].toString());
-     // notifyListeners();
-     // return true;
-   // } else {
-    //  _errorMessage = result['message'];
-    //  notifyListeners();
-    //  return false;
-   // }
-  //}
-
   // تسجيل الخروج
   Future<void> logout() async {
     await AuthService.logout();
@@ -92,20 +58,14 @@ class AuthProvider with ChangeNotifier {
   _userName = name;
   notifyListeners();
 }
-  
-  // 
   // تغيير كلمة المرور - ربط حقيقي مع السيرفر
 Future<bool> changePassword({
   required String oldPassword,
   required String newPassword,
 }) async {
-  
-  // يمكن إرجاع true مؤقتاً مع طباعة رسالة
   try {
-    
-    //  '/api/babies/${_parentId}/password' او
     await ApiClient.put(
-      '/parents/$_parentId/password',  // التاكد من الendpoint 
+      '/babies/$_parentId/password',  // التاكد من الendpoint تم 
       {
         'oldPassword': oldPassword,
         'newPassword': newPassword,

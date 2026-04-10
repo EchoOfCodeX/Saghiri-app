@@ -21,7 +21,7 @@ class HealthRecordModel {
     this.heartRateStatus,
     this.spo2,
   });
-
+//تحويل جيسون لي تجي من السيرفر الى HealthRecordModel
   factory HealthRecordModel.fromJson(Map<String, dynamic> json) {
     return HealthRecordModel(
       id: json['id'],
@@ -35,7 +35,7 @@ class HealthRecordModel {
       spo2: json['spo2']?.toDouble(),
     );
   }
-
+// تحويل ال HealthRecordModel الى جيسون لارساله الى السيرفر
   Map<String, dynamic> toJson() {
     return {
       'recordedAt': recordedAt,
