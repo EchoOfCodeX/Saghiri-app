@@ -1,5 +1,4 @@
-# baby-care-app
-<div align="center">
+div align="center">
 <img src="https://img.shields.io/badge/version-1.0.0-blue?style=for-the-badge" />
 <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-green?style=for-the-badge" />
 <img src="https://img.shields.io/badge/status-In%20Development-orange?style=for-the-badge" />
