@@ -1,15 +1,21 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:provider/provider.dart';
+
+// Page Imports
 import 'package:babycare/pages/History.dart';
 import 'package:babycare/pages/Reminder.dart';
 import 'package:babycare/pages/Settings.dart';
 import 'package:babycare/pages/Ai.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:provider/provider.dart';
-import '../functions.dart';
+
+// Provider & Core Imports
+import 'package:babycare/core/colors.dart';
 import 'package:babycare/providers/Health_provider.dart';
 import 'package:babycare/providers/auth_provider.dart';
-import 'package:babycare/providers/Babyinfo_provider.dart'; // Added this
-import 'package:babycare/core/colors.dart';
+import 'package:babycare/providers/Babyinfo_provider.dart';
+import 'package:babycare/providers/Reminder_provider.dart';
+import '../functions.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -20,30 +26,45 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   int _currentIndex = 0;
+  Timer? _vitalsTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _initializeData();
+    });
+  }
+
+  void _initializeData() {
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    if (authProvider.user != null) {
+      final uid = authProvider.user!.uid;
+      context.read<BabyInfoProvider>().fetchBabyData(uid);
+      context.read<ReminderProvider>().listenToReminders(uid);
+
+      const String espIp = "192.168.4.1";
+      _vitalsTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+        context.read<Health>().fetchFromHardware(espIp, uid);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _vitalsTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    // ─── Provider Logic for AppBar ──────────────────────────────────────────
-    final auth = context.watch<AuthProvider>();
-    final babyInfo = context.watch<BabyInfoProvider>();
-
-    // Dynamic calculations from Provider
-    int ageYear = babyInfo.ageInMonths ~/ 12;
-    int ageMonth = babyInfo.ageInMonths % 12;
-
-    // Navigation Logic
-    Widget currentPage;
-    if (_currentIndex == 0) {
-      currentPage = const HomeContent();
-    } else if (_currentIndex == 1) {
-      currentPage = const ReminderPage();
-    } else if (_currentIndex == 2) {
-      currentPage = const History();
-    } else if (_currentIndex == 3) {
-      currentPage = const Ai();
-    } else {
-      currentPage = const Setting();
-    }
+    final List<Widget> pages = [
+      const HomeContent(),
+      const ReminderPage(),
+      const History(),
+      const Ai(),
+      const Setting(),
+    ];
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -53,80 +74,66 @@ class _HomeState extends State<Home> {
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(15)),
         ),
-        // 1. Move the Container to the 'leading' property
         leadingWidth: 80,
-        leading: Padding(
-          padding: const EdgeInsets.only(left: 10.0), // Space from the screen edge
-          child: Center(
-            child: Container(
-              width: 50, // Fixed size for the "frame"
-              height: 50,
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2), // Subtle background circle
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 1.5),
-                image: DecorationImage(
-                  image: AssetImage(
-                    babyInfo.gender == 'girl'
-                        ? 'assets/icons/Cat.jpg'
-                        : 'assets/lion-avatar.jpg',
+        leading: Consumer<BabyInfoProvider>(
+          builder: (context, babyInfo, child) {
+            return Padding(
+              padding: const EdgeInsets.only(left: 10.0),
+              child: Center(
+                child: Container(
+                  width: 50, height: 50,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 1.5),
+                    image: DecorationImage(
+                      image: AssetImage(
+                        babyInfo.gender == 'girl' ? 'assets/icons/Cat.jpg' : 'assets/lion-avatar.jpg',
+                      ),
+                      fit: BoxFit.cover,
+                    ),
                   ),
-
-                  fit: BoxFit.cover,
-                  alignment: Alignment.center,
                 ),
               ),
-            ),
-          ),
+            );
+          },
         ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              "${babyInfo.childName} ${babyInfo.childLastName}",
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: BabyCareColors.secondGreen,
-              ),
-            ),
-            const SizedBox(height: 3),
-            Text(
-              "$ageYear Years $ageMonth Months",
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.normal,
-                color: BabyCareColors.secondGreen,
-              ),
-            ),
-          ],
+        title: Consumer2<AuthProvider, BabyInfoProvider>(
+          builder: (context, auth, babyInfo, child) {
+            if (babyInfo.childName == null) {
+              return const Text("Loading...", style: TextStyle(fontSize: 14, color: Colors.white70));
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("${babyInfo.childName} ${babyInfo.childLastName ?? ''}",
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: BabyCareColors.secondGreen)),
+                Text(babyInfo.readableAge, style: const TextStyle(fontSize: 14, color: BabyCareColors.secondGreen)),
+              ],
+            );
+          },
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout, color: BabyCareColors.secondGreen),
-            tooltip: 'Logout',
             onPressed: () {
+              context.read<BabyInfoProvider>().clearData();
               context.read<AuthProvider>().logout();
               Navigator.pushReplacementNamed(context, '/Login');
             },
           ),
         ],
       ),
-      body: currentPage,
+      body: pages[_currentIndex],
       bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: Colors.grey.shade400, width: 1.0),
-          ),
-        ),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: Colors.grey.shade400, width: 1.0))),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
           onTap: (index) => setState(() => _currentIndex = index),
           type: BottomNavigationBarType.fixed,
-          showSelectedLabels: true,
-          showUnselectedLabels: false,
           selectedItemColor: BabyCareColors.secondGreen,
+          unselectedItemColor: Colors.grey,
+          showUnselectedLabels: false,
           items: const [
             BottomNavigationBarItem(icon: Icon(Icons.home), label: "Home"),
             BottomNavigationBarItem(icon: Icon(Icons.alarm), label: "Reminders"),
@@ -140,31 +147,8 @@ class _HomeState extends State<Home> {
   }
 }
 
-// ─── Reminder Model (Same as your code) ──────────────────────────────────────
-class ReminderModel {
-  final String title;
-  final String subtitle;
-  final String type;
-  bool isDone;
-
-  ReminderModel({
-    required this.title,
-    required this.subtitle,
-    required this.type,
-    this.isDone = false,
-  });
-}
-
-List<ReminderModel> reminders = [
-  ReminderModel(title: "Give Vitamin", subtitle: "At 9:00 AM", type: "Health"),
-  ReminderModel(title: "Doctor Appointment", subtitle: "Tomorrow 4:00 PM", type: "Checkup"),
-  ReminderModel(title: "Doctor Appointment", subtitle: "4:00 PM", type: "doctor"),
-];
-
-// ─── HomeContent (Your Original Container Styles Preserved) ──────────────────
 class HomeContent extends StatefulWidget {
   const HomeContent({super.key});
-
   @override
   State<HomeContent> createState() => _HomeContentState();
 }
@@ -172,94 +156,107 @@ class HomeContent extends StatefulWidget {
 class _HomeContentState extends State<HomeContent> {
   @override
   Widget build(BuildContext context) {
-    final int doneCount = reminders.where((r) => r.isDone).length;
-    final int totalCount = reminders.length;
+    final rp = context.watch<ReminderProvider>();
+    final babyProvider = context.watch<BabyInfoProvider>();
+    final auth = context.read<AuthProvider>();
+    final health = context.watch<Health>();
+    final uid = auth.user?.uid ?? "";
+
+    // جلب المهام العادية
+    final todayTasks = rp.reminders.where((r) {
+      final now = DateTime.now();
+      return r.date.year == now.year && r.date.month == now.month && r.date.day == now.day;
+    }).toList();
+
+    // جلب التطعيمات آلياً
+    final monthlyVaccines = babyProvider.getVaccinesForMonth(babyProvider.ageMonths);
+
+    // حساب الإجمالي للشريط العلوي
+    int doneTasks = todayTasks.where((r) => r.isDone).length;
+    int doneVaccines = monthlyVaccines.where((v) => babyProvider.completedVaccines.contains(v)).length;
+    final int totalDone = doneTasks + doneVaccines;
+    final int totalCount = todayTasks.length + monthlyVaccines.length;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(6.0),
+      padding: const EdgeInsets.all(12.0),
       child: Column(
         children: [
-          const SizedBox(
-            height: 60,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                "Real-time Vital Signs:",
-                style: TextStyle(
-                    fontSize: 20,
-                   // fontStyle: FontStyle.italic,
-                    color: BabyCareColors.secondGreen),
-              ),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 15.0),
+              child: Text("Real-time Vital Signs:", style: TextStyle(fontSize: 20, color: BabyCareColors.secondGreen, fontWeight: FontWeight.w500)),
             ),
           ),
-          Consumer<Health>(
-            builder: (context, health, child) {
-              return Column(
+
+          // Vital Cards (UI الأصلي الخاص بك)
+          Column(
+            children: [
+              Row(
                 children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Your original card design
-                      _buildCard(
-                        context,
-                        "Temperature",
-                        "${health.temp ?? '-'} °C",
-                        FontAwesomeIcons.thermometerThreeQuarters,
-                        tempStatus(health.temp ?? 0),
-                      ),
-                      const SizedBox(width: 10),
-                      _buildCard(
-                        context,
-                        "Heart Rate",
-                        "${health.heartRate ?? '-'} bmp",
-                        FontAwesomeIcons.heartbeat,
-                        heartStatus(health.heartRate ?? 0),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Center(
-                    child: _buildCard(
-                      context,
-                      "Breathing",
-                      "${health.breathing ?? '-'} rpm",
-                      FontAwesomeIcons.lungs,
-                      breathStatus(health.breathing ?? 0),
-                    ),
-                  ),
+                  Expanded(child: _buildCard(context, "Temperature", "${health.temp ?? '-'} °C", FontAwesomeIcons.thermometerThreeQuarters, tempStatus(health.temp ?? 0))),
+                  const SizedBox(width: 16),
+                  Expanded(child: _buildCard(context, "Heart Rate", "${health.heartRate ?? '-'} bmp", FontAwesomeIcons.heartbeat, heartStatus(health.heartRate ?? 0))),
                 ],
-              );
-            },
+              ),
+              const SizedBox(height: 12),
+              _buildCard(context, "Breathing", "${health.breathing ?? '-'} rpm", FontAwesomeIcons.lungs, breathStatus(health.breathing ?? 0)),
+            ],
           ),
+
           const SizedBox(height: 30),
+
+
+          // شريط التقدم مدمج (تذكيرات + تطعيمات)
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
-                "Reminders of the day :",
-                style: TextStyle(
-                    fontSize: 20,
-                   // fontStyle: FontStyle.italic,
-                    color: BabyCareColors.secondGreen),
-              ),
-              Text("$doneCount / $totalCount done"),
+              const Text("Remainders of today:", style: TextStyle(fontSize: 20, color: BabyCareColors.secondGreen, fontWeight: FontWeight.w500)),
+              Text("$totalDone / $totalCount done"),
             ],
           ),
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
-              value: totalCount == 0 ? 0 : doneCount / totalCount,
+              value: totalCount == 0 ? 0 : totalDone / totalCount,
               minHeight: 7,
               backgroundColor: Colors.grey.shade200,
               valueColor: const AlwaysStoppedAnimation<Color>(BabyCareColors.secondGreen),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 15),
+
+          // حاوية المذكرات والتطعيمات بنفس التصميم
           Container(
-            color: BabyCareColors.primaryGreen,
-            child: Column(
-              children: reminders.map((r) => _buildReminderItem(r)).toList(),
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: BabyCareColors.primaryGreen.withOpacity(0.05),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: (todayTasks.isEmpty && monthlyVaccines.isEmpty)
+                ? const Padding(
+              padding: EdgeInsets.all(20.0),
+              child: Center(child: Text("No tasks for today", style: TextStyle(color: Colors.grey))),
+            )
+                : Column(
+              children: [
+                // عرض التطعيمات بنفس شكل الـ Reminder الخاص بكِ
+                ...monthlyVaccines.map((vax) => _buildItemUI(
+                  title: vax,
+                  description: "Monthly Vaccination Required",
+                  isDone: babyProvider.completedVaccines.contains(vax),
+                  onTap: () => babyProvider.toggleVaccine(uid, vax),
+                )),
+
+                // عرض التذكيرات العادية بنفس الشكل
+                ...todayTasks.map((r) => _buildItemUI(
+                  title: r.reminname,
+                  description: r.remindescrption,
+                  isDone: r.isDone,
+                  onTap: () => context.read<ReminderProvider>().toggleStatus(uid, r),
+                )),
+              ],
             ),
           ),
           const SizedBox(height: 20),
@@ -268,49 +265,40 @@ class _HomeContentState extends State<HomeContent> {
     );
   }
 
-  // Your original Checklist Item
-  Widget _buildReminderItem(ReminderModel reminder) {
+  // دالة الـ UI الموحدة (تصميمك الأصلي 100%)
+  Widget _buildItemUI({required String title, required String description, required bool isDone, required VoidCallback onTap}) {
     return GestureDetector(
-      onTap: () => setState(() => reminder.isDone = !reminder.isDone),
+      onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
-        margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+        margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: reminder.isDone ? BabyCareColors.secondGreen.withOpacity(0.08) : Colors.white,
+          color: isDone ? BabyCareColors.secondGreen.withOpacity(0.08) : Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: reminder.isDone ? BabyCareColors.secondGreen.withOpacity(0.5) : Colors.transparent,
-            width: 1.5,
-          ),
+          border: Border.all(color: isDone ? BabyCareColors.secondGreen.withOpacity(0.5) : Colors.transparent, width: 1.5),
           boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 5, offset: const Offset(0, 3))],
         ),
         child: Row(
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
+            Container(
               width: 28, height: 28,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: reminder.isDone ? BabyCareColors.secondGreen : Colors.transparent,
-                border: Border.all(color: reminder.isDone ? BabyCareColors.secondGreen : Colors.grey.shade400, width: 2),
+                color: isDone ? BabyCareColors.secondGreen : Colors.transparent,
+                border: Border.all(color: isDone ? BabyCareColors.secondGreen : Colors.grey.shade400, width: 2),
               ),
-              child: reminder.isDone ? const Icon(Icons.check, color: Colors.white, size: 18) : null,
+              child: isDone ? const Icon(Icons.check, color: Colors.white, size: 18) : null,
             ),
             const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  reminder.title,
-                  style: TextStyle(
-                    fontSize: 16, fontWeight: FontWeight.bold,
-                    decoration: reminder.isDone ? TextDecoration.lineThrough : TextDecoration.none,
-                    color: reminder.isDone ? Colors.grey : Colors.black,
-                  ),
-                ),
-                Text(reminder.subtitle, style: TextStyle(fontSize: 14, color: reminder.isDone ? Colors.grey.shade400 : Colors.grey)),
-              ],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, decoration: isDone ? TextDecoration.lineThrough : null, color: isDone ? Colors.grey : Colors.black)),
+                  Text(description, style: TextStyle(fontSize: 14, color: isDone ? Colors.grey.shade400 : Colors.grey)),
+                ],
+              ),
             ),
           ],
         ),
@@ -318,8 +306,8 @@ class _HomeContentState extends State<HomeContent> {
     );
   }
 
-  // Your Original Vital Card design (Width and Height preserved)
   Widget _buildCard(BuildContext context, String title, String value, IconData icon, Color colorStat) {
+    final babyInfo = context.read<BabyInfoProvider>();
     return Container(
       width: MediaQuery.of(context).size.width * 0.45,
       height: MediaQuery.of(context).size.height * 0.14,
@@ -328,25 +316,24 @@ class _HomeContentState extends State<HomeContent> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.1), spreadRadius: 2, blurRadius: 6, offset: const Offset(0, 3))],
       ),
-      margin: const EdgeInsets.only(bottom: 10),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(title, style: const TextStyle(fontSize: 18, color: Colors.grey)),
+              Text(title, style: const TextStyle(fontSize: 14, color: Colors.grey)),
               const SizedBox(width: 8),
-              Icon(icon, color: Color(0xFFF9C5D1), size: 30),
+              Icon(icon, color: babyInfo.gender == "girl" ? BabyCareColors.babypink : BabyCareColors.blueColors, size: 20),
             ],
           ),
           const SizedBox(height: 5),
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(width: 7),
-              Icon(Icons.check_circle, color: colorStat, size: 28),
+              Icon(Icons.check_circle, color: colorStat, size: 20),
             ],
           ),
         ],

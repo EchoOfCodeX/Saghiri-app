@@ -1,43 +1,72 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class AuthProvider with ChangeNotifier {
-  String? _userName;
-  String? _password;
-  String? _token;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+  User? _user;
 
-  String? get userName => _userName;
-
-  // This is the "Switch" that controls which page the user sees
-  bool get isAuthenticated => _token != null;
-
-  void login({required String userName, required String password}) {
-    _userName = userName;
-    _password = password;
-    _token = "dummy_token";
-    notifyListeners();
-  }
-
-  // New SignUp method: Once called, isAuthenticated becomes true
-  void signUp({required String userName, required String password}) {
-    _userName = userName;
-    _password = password;
-    _token = "dummy_token"; // Automatically "logs in" after sign up
-    notifyListeners();
-  }
-
-  void logout() {
-    _userName = null;
-    _password = null;
-    _token = null;
-    notifyListeners();
-  }
-
-  bool changePassword(String oldPassword, String newPassword) {
-    if (_password == oldPassword) {
-      _password = newPassword;
+  AuthProvider() {
+    // مراقبة حالة المستخدم لضمان بقاء الجلسة نشطة (مثل إنستغرام)
+    _auth.authStateChanges().listen((User? user) {
+      _user = user;
       notifyListeners();
-      return true;
+    });
+  }
+
+  // Getters
+  User? get user => _user;
+  bool get isAuthenticated => _user != null;
+
+  // --- دالة تسجيل الدخول ---
+  Future<String?> login({required String email, required String password}) async {
+    try {
+      await _auth.signInWithEmailAndPassword(
+        email: email.trim(),
+        password: password,
+      );
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return e.message;
     }
-    return false;
+  }
+
+  // --- دالة تسجيل الخروج ---
+  Future<void> logout() async {
+    await _auth.signOut();
+  }
+
+  // --- دالة تغيير كلمة المرور (المطلوبة) ---
+  Future<String?> changePassword(String newPassword) async {
+    try {
+      if (_user != null) {
+        // تحديث كلمة المرور في Firebase
+        await _user!.updatePassword(newPassword);
+        notifyListeners();
+        return null; // نجاح العملية
+      } else {
+        return "User session not found. Please log in again.";
+      }
+    } on FirebaseAuthException catch (e) {
+      // تنبيه هام: Firebase يطلب أحياناً تسجيل دخول حديث قبل تغيير كلمة المرور
+      if (e.code == 'requires-recent-login') {
+        return "This action is sensitive and requires recent authentication. Please log in again.";
+      }
+      return e.message;
+    } catch (e) {
+      return "An unexpected error occurred.";
+    }
+  }
+
+  // --- دالة تسجيل حساب جديد (للاحتياط) ---
+  Future<String?> signUp({required String email, required String password}) async {
+    try {
+      await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return e.message;
+    }
   }
 }

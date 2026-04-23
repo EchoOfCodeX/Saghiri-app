@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "101564845539",
+    "project_id": "babycare-29e4d",
+    "storage_bucket": "babycare-29e4d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_aMainActivitypp_id": "1:101564845539:android:2f54c467349ea9da2964d6",
+        "android_client_info": {
+          "package_name": "com.saghiri.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAX26pbeLte0nI-OJbDa6RPuZnRmrGEK_U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:101564845539:android:32c808df746cf7592964d6",
+        "android_client_info": {
+          "package_name": "com.saghiri.babycare"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAX26pbeLte0nI-OJbDa6RPuZnRmrGEK_U"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

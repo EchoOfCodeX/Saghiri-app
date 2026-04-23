@@ -6,6 +6,8 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:provider/provider.dart';
 import 'package:babycare/providers/Babyinfo_provider.dart';
 
+import '../providers/Health_provider.dart';
+
 class Ai extends StatefulWidget {
   const Ai({super.key});
 
@@ -22,11 +24,15 @@ class _AiState extends State<Ai> {
   bool _isLoading = false;
 
   final String _apiUrl = 'https://abla-t-baby-care-ai-api.hf.space/chat';
-  final String _babyId = 'baby_001';
+  //final String _babyId = 'baby_001';
 
   Future<void> _sendMessage() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
+
+    // 1. استخدام Providers بشكل صحيح
+    final babyInfo = Provider.of<BabyInfoProvider>(context, listen: false);
+    final health = Provider.of<Health>(context, listen: false);
 
     setState(() {
       _messages.add({'role': 'user', 'text': text});
@@ -36,28 +42,41 @@ class _AiState extends State<Ai> {
     _scrollToBottom();
 
     try {
+      // 2. تجهيز البيانات للإرسال
+      final Map<String, dynamic> requestPayload = {
+        'message': text,
+        "baby_data": {
+          'name': babyInfo.childName ?? "Unknown",
+          'gender': babyInfo.gender ?? "Unknown",
+          'age_months': babyInfo.ageMonths ?? 0,
+          'temp': health.temp ?? 0.0,
+          'SpO2': health.breathing ?? 0.0,
+          'heart_rate': health.heartRate ?? 0.0,
+          "vaccins_complete":babyInfo.completedVaccines,
+          "vaccins_upcomping":babyInfo.getVaccinesForMonth(babyInfo.ageMonths),
+
+        }
+      };
+
       final response = await http.post(
         Uri.parse(_apiUrl),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'baby_id': _babyId,
-          'message': text,
-        }),
+        body: jsonEncode(requestPayload),
       );
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         setState(() {
-          _messages.add({'role': 'bot', 'text': data['reply']});
+          _messages.add({'role': 'bot', 'text': data['reply'] ?? "No reply received"});
         });
       } else {
         setState(() {
-          _messages.add({'role': 'bot', 'text': 'Error: Could not reach the AI.'});
+          _messages.add({'role': 'bot', 'text': 'Error: Server returned ${response.statusCode}'});
         });
       }
     } catch (e) {
       setState(() {
-        _messages.add({'role': 'bot', 'text': 'Network error. Check connection.'});
+        _messages.add({'role': 'bot', 'text': 'Network error. Please check your connection.'});
       });
     } finally {
       setState(() => _isLoading = false);
@@ -217,7 +236,6 @@ class _AiState extends State<Ai> {
             child: TextField(
               controller: _controller,
               decoration: const InputDecoration(
-                hintText: "Consult a doctor for advice",
                 hintStyle: TextStyle(color: BabyCareColors.secondGreen, fontSize: 12),
                 border: InputBorder.none,
               ),

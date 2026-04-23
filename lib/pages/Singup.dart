@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart'; // Added this
+import 'package:provider/provider.dart';
 import 'package:babycare/core/colors.dart';
-import 'package:babycare/providers/auth_provider.dart'; // Added this
-import 'package:babycare/providers/Babyinfo_provider.dart'; // Added this
+import 'package:babycare/providers/auth_provider.dart';
+import 'package:babycare/providers/Babyinfo_provider.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -13,190 +13,169 @@ class SignUpPage extends StatefulWidget {
 
 class _SignUpPageState extends State<SignUpPage> {
   final _formKey = GlobalKey<FormState>();
-
+  final _emailController = TextEditingController();
   final _childNameController = TextEditingController();
   final _childLastNameController = TextEditingController();
-  final _emailController = TextEditingController();
   final _passController = TextEditingController();
   final _yearController = TextEditingController();
   final _monthController = TextEditingController();
   final _dayController = TextEditingController();
 
   String? _gender;
-  bool _obscure = true;
+  bool _isLoading = false;
 
-  @override
-  void dispose() {
-    _childNameController.dispose();
-    _childLastNameController.dispose();
-    _emailController.dispose();
-    _passController.dispose();
-    _yearController.dispose();
-    _monthController.dispose();
-    _dayController.dispose();
-    super.dispose();
-  }
+  Future<void> _handleSignUp() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
-  InputDecoration _inputDecoration({required IconData icon, required String hint}) {
-    return InputDecoration(
-      prefixIcon: Icon(icon, color: Colors.teal),
-      hintText: hint,
-      filled: true,
-      fillColor: Colors.white.withOpacity(0.9),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16.0),
-        borderSide: BorderSide.none,
-      ),
-    );
-  }
+    if (_gender == null) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Please select gender")));
+      return;
+    }
 
-  String _calculateAge() {
-    final yearText = _yearController.text.trim();
-    final monthText = _monthController.text.trim();
-    final dayText = _dayController.text.trim();
-    if (yearText.isEmpty || monthText.isEmpty || dayText.isEmpty) return '';
-
+    // --- منطق التحقق من العمر (أقل من 3 سنوات) ---
     try {
-      final birthDate = DateTime(int.parse(yearText), int.parse(monthText), int.parse(dayText));
-      final ageInDays = DateTime.now().difference(birthDate).inDays;
-      if (ageInDays < 0) return 'Invalid date';
-      if (ageInDays < 30) return '$ageInDays days';
-      if (ageInDays < 365) return '${(ageInDays / 30).floor()} months';
-      return '${(ageInDays / 365).floor()} years';
-    } catch (e) { return ''; }
+      final dob = DateTime(
+        int.parse(_yearController.text.trim()),
+        int.parse(_monthController.text.trim()),
+        int.parse(_dayController.text.trim()),
+      );
+
+      final now = DateTime.now();
+      final ageInDays = now.difference(dob).inDays;
+      final threeYearsInDays = 3 * 365;
+
+      if (ageInDays > threeYearsInDays || dob.isAfter(now)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("Invalid Date: App is for babies under 3 years old only"),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        return;
+      }
+
+      setState(() => _isLoading = true);
+
+      final authProvider = context.read<AuthProvider>();
+      final babyProvider = context.read<BabyInfoProvider>();
+
+      String? error = await authProvider.signUp(
+        email: _emailController.text.trim(),
+        password: _passController.text,
+      );
+
+      if (error == null) {
+        final String uid = authProvider.user!.uid;
+
+        babyProvider.updateProfile(
+          name: _childNameController.text.trim(),
+          lastName: _childLastNameController.text.trim(),
+          gender: _gender,
+          dob: dob,
+        );
+
+        await babyProvider.saveBabyData(uid);
+
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, '/Home');
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error), backgroundColor: Colors.red));
+        }
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Please enter a valid date")));
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final mq = MediaQuery.of(context);
-
     return Scaffold(
       backgroundColor: BabyCareColors.primaryGreen,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: mq.size.height - mq.padding.top - mq.padding.bottom),
-            child: IntrinsicHeight(
-              child: Column(
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              const SizedBox(height: 60),
+              const Text(
+                "Create Account",
+                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: BabyCareColors.secondGreen),
+              ),
+              const SizedBox(height: 30),
+
+              TextFormField(controller: _emailController, decoration: _inputDeco("Parent's Email", Icons.email)),
+              const SizedBox(height: 15),
+
+              TextFormField(controller: _childNameController, decoration: _inputDeco("Baby Name", Icons.child_care)),
+              const SizedBox(height: 15),
+
+              TextFormField(controller: _childLastNameController, decoration: _inputDeco("Family Name", Icons.family_restroom)),
+              const SizedBox(height: 15),
+
+              Row(
                 children: [
-                  const SizedBox(height: 40),
-                  Text('Baby Care', style: TextStyle(color: Colors.teal.shade900, fontSize: 28, fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 10),
-                  Text('Create your baby\'s profile', style: TextStyle(color: Colors.teal.shade700, fontSize: 16, fontStyle: FontStyle.italic)),
-                  const SizedBox(height: 35),
-
-                  Form(
-                    key: _formKey,
-                    child: Column(
-                      children: [
-                        TextFormField(
-                          controller: _childNameController,
-                          decoration: _inputDecoration(icon: Icons.child_care, hint: "Baby Name"),
-                          validator: (v) => v == null || v.trim().isEmpty ? "Enter your baby name" : null,
-                        ),
-                        const SizedBox(height: 20),
-                        TextFormField(
-                          controller: _childLastNameController,
-                          decoration: _inputDecoration(icon: Icons.family_restroom, hint: "Family Name"),
-                          validator: (v) => v == null || v.trim().isEmpty ? "Enter the family name" : null,
-                        ),
-                        const SizedBox(height: 20),
-
-                        // Birthday Section (Exact UI)
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(color: Colors.white.withOpacity(0.9), borderRadius: BorderRadius.circular(16)),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(children: [Icon(Icons.cake, color: Colors.teal.shade600), const SizedBox(width: 8), const Text('Baby\'s Date of Birth', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600))]),
-                              const SizedBox(height: 12),
-                              Row(
-                                children: [
-                                  Expanded(child: TextFormField(controller: _dayController, keyboardType: TextInputType.number, decoration: InputDecoration(hintText: 'Day', filled: true, fillColor: Colors.teal.shade50, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none)), onChanged: (v) => setState(() {}))),
-                                  const SizedBox(width: 8),
-                                  Expanded(child: TextFormField(controller: _monthController, keyboardType: TextInputType.number, decoration: InputDecoration(hintText: 'Month', filled: true, fillColor: Colors.teal.shade50, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none)), onChanged: (v) => setState(() {}))),
-                                  const SizedBox(width: 8),
-                                  Expanded(child: TextFormField(controller: _yearController, keyboardType: TextInputType.number, decoration: InputDecoration(hintText: 'Year', filled: true, fillColor: Colors.teal.shade50, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none)), onChanged: (v) => setState(() {}))),
-                                ],
-                              ),
-                              if (_calculateAge().isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8.0), child: Text('Age: ${_calculateAge()}', style: TextStyle(color: Colors.teal.shade700, fontWeight: FontWeight.bold))),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        DropdownButtonFormField<String>(
-                          decoration: _inputDecoration(icon: Icons.transgender, hint: "Baby Gender"),
-                          items: const [DropdownMenuItem(value: "girl", child: Text("Girl")), DropdownMenuItem(value: "boy", child: Text("Boy"))],
-                          onChanged: (v) => setState(() => _gender = v),
-                          validator: (v) => v == null ? "Choose the gender" : null,
-                        ),
-                        const SizedBox(height: 20),
-
-                        TextFormField(
-                          controller: _passController,
-                          obscureText: _obscure,
-                          decoration: _inputDecoration(icon: Icons.lock, hint: "Password").copyWith(
-                            suffixIcon: IconButton(icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off), onPressed: () => setState(() => _obscure = !_obscure)),
-                          ),
-                          validator: (v) => v != null && v.length < 6 ? "The password is too short" : null,
-                        ),
-                        const SizedBox(height: 30),
-
-                        // --- SIGN UP BUTTON (With Logic, Kept UI) ---
-                        SizedBox(
-                          width: double.infinity,
-                          height: 54,
-                          child: ElevatedButton(
-                            onPressed: () {
-                              if (_formKey.currentState?.validate() ?? false) {
-                                // 1. Save Baby Info to Provider
-                                context.read<BabyInfoProvider>().updateProfile(
-                                  name: _childNameController.text.trim(),
-                                  lastName: _childLastNameController.text.trim(),
-                                  gender: _gender,
-                                  dob: DateTime(
-                                    int.parse(_yearController.text.trim()),
-                                    int.parse(_monthController.text.trim()),
-                                    int.parse(_dayController.text.trim()),
-                                  ),
-                                );
-
-                                // 2. Log in (Triggers AuthWrapper to go to Home)
-                                context.read<AuthProvider>().login(
-                                  userName: _childNameController.text.trim(),
-                                  password: _passController.text,
-                                );
-
-                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text("Welcome!")));
-                              }
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.teal.shade900,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.0)),
-                            ),
-                            child: const Text('Create Account', style: TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.w600)),
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: Text("Already have an account? Login", style: TextStyle(color: Colors.teal.shade700, fontWeight: FontWeight.bold, decoration: TextDecoration.underline)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 30),
+                  Expanded(child: TextFormField(controller: _dayController, keyboardType: TextInputType.number, decoration: _inputDeco("Day", null))),
+                  const SizedBox(width: 8),
+                  Expanded(child: TextFormField(controller: _monthController, keyboardType: TextInputType.number, decoration: _inputDeco("Month", null))),
+                  const SizedBox(width: 8),
+                  Expanded(child: TextFormField(controller: _yearController, keyboardType: TextInputType.number, decoration: _inputDeco("Year", null))),
                 ],
               ),
-            ),
+              const SizedBox(height: 15),
+
+              DropdownButtonFormField<String>(
+                items: const [
+                  DropdownMenuItem(value: "girl", child: Text("Girl")),
+                  DropdownMenuItem(value: "boy", child: Text("Boy"))
+                ],
+                onChanged: (v) => _gender = v,
+                decoration: _inputDeco("Gender", Icons.transgender),
+                dropdownColor: Colors.white,
+              ),
+              const SizedBox(height: 15),
+
+              TextFormField(controller: _passController, obscureText: true, decoration: _inputDeco("Password", Icons.lock)),
+              const SizedBox(height: 40),
+
+              SizedBox(
+                width: double.infinity,
+                height: 55,
+                child: ElevatedButton(
+                  onPressed: _isLoading ? null : _handleSignUp,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: BabyCareColors.secondGreen,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                  ),
+                  child: _isLoading
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text("Sign Up", style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                ),
+              ),
+
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text("Already have an account? Login", style: TextStyle(color: BabyCareColors.secondGreen)),
+              )
+            ],
           ),
         ),
       ),
+    );
+  }
+
+  InputDecoration _inputDeco(String hint, IconData? icon) {
+    return InputDecoration(
+      prefixIcon: icon != null ? Icon(icon, color: BabyCareColors.secondGreen) : null,
+      hintText: hint,
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
     );
   }
 }

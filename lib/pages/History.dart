@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../providers/Health_provider.dart';
+import '../providers/auth_provider.dart'; // أضفنا هذا لجلب الـ UID
 import 'package:babycare/core/colors.dart';
-
 
 enum DateRangeType { today, last7, last30 }
 
@@ -15,52 +15,59 @@ class History extends StatefulWidget {
 }
 
 class _HistoryState extends State<History> {
-  // المتغير الذي يخزن النطاق الزمني المختار حاليا
   DateRangeType _selectedRange = DateRangeType.today;
 
-  // ─── Filter list based on selected range ─────────────────────────────────
-  List<double> _filterValues(List<double> values) {
-    if (values.isEmpty) return []; // إذا لم توجد بيانات يتم إرجاع قائمة فارغة
-    switch (_selectedRange) {
-      case DateRangeType.today:
-        return values.length > 24 ? values.sublist(values.length - 24) : values;
-      case DateRangeType.last7:
-        return values.length > 7 ? values.sublist(values.length - 7) : values;
-      case DateRangeType.last30:
-        return values;
-    }
+  @override
+  void initState() {
+    super.initState();
+    // جلب البيانات من Firebase فور فتح الصفحة
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final auth = Provider.of<AuthProvider>(context, listen: false);
+      if (auth.user != null) {
+        Provider.of<Health>(context, listen: false).fetchVitalsHistory(auth.user!.uid);
+      }
+    });
   }
 
-  // ─── X-axis labels based on range ────────────────────────────────────────
+  // ─── منطق معالجة البيانات (تقسيم الفترات) ──────────────────────────────
+  List<double> _processData(List<double> rawValues) {
+    if (rawValues.isEmpty) return [];
+
+    if (_selectedRange == DateRangeType.today) {
+      if (rawValues.length >= 4) {
+        int step = rawValues.length ~/ 4;
+        return [
+          rawValues[0 * step],
+          rawValues[1 * step],
+          rawValues[2 * step],
+          rawValues[3 * step],
+        ];
+      }
+      return rawValues;
+    }
+
+    int limit = _selectedRange == DateRangeType.last7 ? 7 : 30;
+    return rawValues.length > limit
+        ? rawValues.sublist(rawValues.length - limit)
+        : rawValues;
+  }
+
   List<String> _getXLabels(int count) {
-    final now = DateTime.now();
-    switch (_selectedRange) {
-      case DateRangeType.today:// في حالة اليوم يتم عرض الساعات
-        return List.generate(count, (i) {
-          final hour = (i * (24 / count.clamp(1, 24))).round() % 24;
-          return '${hour.toString().padLeft(2, '0')}:00';
-        });
-      case DateRangeType.last7:// في حالة آخر 7 أيام يتم عرض أسماء الأيام
-        return List.generate(count, (i) {
-          final day = now.subtract(Duration(days: count - 1 - i));
-          const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-          return names[day.weekday - 1];
-        });
-      case DateRangeType.last30:// في حالة آخر 30 يوم يتم عرض الشهر واليوم
-        return List.generate(count, (i) {
-          final day = now.subtract(Duration(days: count - 1 - i));
-          const months = [
-            'Jan','Feb','Mar','Apr','May','Jun',
-            'Jul','Aug','Sep','Oct','Nov','Dec'
-          ];
-          return '${months[day.month - 1]} ${day.day}';
-        });
+    if (_selectedRange == DateRangeType.today) {
+      return ['Night', 'Morning', 'Afternoon', 'Evening'];
     }
+    final now = DateTime.now();
+    return List.generate(count, (i) {
+      if (_selectedRange == DateRangeType.last7) {
+        final day = now.subtract(Duration(days: count - 1 - i));
+        return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][day.weekday - 1];
+      } else {
+        return '${i + 1}';
+      }
+    });
   }
 
-  // ─── Convert values to FlSpot list ───────────────────────────────────────
   List<FlSpot> _buildSpots(List<double> values) {
-    if (values.isEmpty) return [const FlSpot(0, 0)];
     return values.asMap().entries
         .map((e) => FlSpot(e.key.toDouble(), e.value))
         .toList();
@@ -68,354 +75,174 @@ class _HistoryState extends State<History> {
 
   @override
   Widget build(BuildContext context) {
-    // جلب بيانات الصحة من Provider
-    final health = Provider.of<Health>(context);
+    // نستخدم watch لكي يتم تحديث الصفحة تلقائياً عند جلب البيانات
+    final health = context.watch<Health>();
 
-    // تصفية البيانات حسب النطاق الزمني المختار
-    final tempValues   = _filterValues(health.tempHistory);
-    final heartValues  = _filterValues(health.heartRateHistory);
-    final breathValues = _filterValues(health.breathingHistory);
+    final tempValues = _processData(health.tempHistory);
+    final heartValues = _processData(health.heartRateHistory);
+    final breathValues = _processData(health.breathingHistory);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F9FB),// لون خلفية الصفحة
-
+      backgroundColor: const Color(0xFFF8F9FB),
+      appBar: AppBar(
+        title: const Text("Medical History", style: TextStyle(color: BabyCareColors.secondGreen)),
+        backgroundColor: Colors.white,
+        elevation: 0,
+        centerTitle: true,
+      ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-
-            // ── Date Range Selector ──────────────────────────────────────
             _buildDateRangeSection(),
-
             const SizedBox(height: 24),
 
-            // ── Temperature Chart ────────────────────────────────────────
             _buildChartSection(
               title: 'Temperature (°C)',
               values: tempValues,
-              color: Color(0xFFE57373),
-              gradientColor: const Color(0xFFFFCDD2),
-              minY: 35.0,
+              color: const Color(0xFFE57373),
+              minY: 34.0,
               maxY: 42.0,
               interval: 1.0,
             ),
 
             const SizedBox(height: 24),
 
-            // ── Heart Rate Chart ─────────────────────────────────────────
             _buildChartSection(
-              title: 'Heart Rate (bpm)',
+              title: 'Heart Rate (BPM)',
               values: heartValues,
               color: BabyCareColors.blueColors,
-              gradientColor: const Color(0xFFBBDEFB),
-              minY: 50.0,
-              maxY: 140.0,
-              interval: 10,
+              minY: 40.0,
+              maxY: 200.0,
+              interval: 40,
             ),
 
             const SizedBox(height: 24),
 
-            // ── O2 Chart ─────────────────────────────────────────────────
             _buildChartSection(
-              title: 'O2 Rate (%)',
+              title: 'Breathing Rate (RPM)', // تم تغيير المسمى من O2 ليطابق الـ Provider
               values: breathValues,
               color: BabyCareColors.normalGreen,
-              gradientColor: const Color(0xFFC8E6C9),
-              minY: 85.0,
-              maxY: 100.0,
-              interval: 5,
+              minY: 10.0,
+              maxY: 80.0,
+              interval: 10,
             ),
-
-            const SizedBox(height: 24),
+            const SizedBox(height: 40),
           ],
         ),
       ),
     );
   }
 
-  // ─── Date Range Section ───────────────────────────────────────────────────
   Widget _buildDateRangeSection() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(15),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8)],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Select Date Range',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: BabyCareColors.secondGreen,
-            ),
-          ),
-          const SizedBox(height: 8),
-          // أزرار اختيار النطاق
+          const Text('Select Statistics Period', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: BabyCareColors.secondGreen)),
+          const SizedBox(height: 12),
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _rangeChip('Today',        DateRangeType.today),
-              const SizedBox(width: 6),
-              _rangeChip('Last 7 Days',  DateRangeType.last7),
-              const SizedBox(width: 6),
-              _rangeChip('Last 30 Days', DateRangeType.last30),
+              _rangeChip('Today', DateRangeType.today),
+              _rangeChip('7 Days', DateRangeType.last7),
+              _rangeChip('30 Days', DateRangeType.last30),
             ],
           ),
         ],
       ),
     );
   }
-  // إنشاء زر لاختيار النطاق الزمني
+
   Widget _rangeChip(String label, DateRangeType type) {
-    final bool isSelected = _selectedRange == type;
+    final isSelected = _selectedRange == type;
     return GestureDetector(
       onTap: () => setState(() => _selectedRange = type),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFFD6E8FF)
-              : const Color(0xFFF0F2F5),
+          color: isSelected ? BabyCareColors.primaryGreen : const Color(0xFFF0F2F5),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isSelected
-                ? const Color(0xFF4A90D9)
-                : Colors.transparent,
-            width: 1.5,
-          ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-            color: isSelected
-                ? const Color(0xFF1565C0)
-                : const Color(0xFF5C6070),
-          ),
-        ),
+        child: Text(label, style: TextStyle(color: isSelected ? Colors.white : Colors.black54, fontSize: 12, fontWeight: FontWeight.bold)),
       ),
     );
   }
 
-  // ─── Chart Section ────────────────────────────────────────────────────────
-  Widget _buildChartSection({
-    required String title,
-    required List<double> values,
-    required Color color,
-    required Color gradientColor,
-    required double minY,
-    required double maxY,
-    required double interval,
-  }) {
-    final spots    = _buildSpots(values);
-    final xLabels  = _getXLabels(values.length);
-    final bool isEmpty = values.isEmpty;
-
-    // Show max 5 x-axis labels to avoid crowding
-    final int labelStep = (values.length / 5).ceil().clamp(1, 999);
+  Widget _buildChartSection({required String title, required List<double> values, required Color color, required double minY, required double maxY, required double interval}) {
+    final spots = _buildSpots(values);
+    final xLabels = _getXLabels(values.length);
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(12, 16, 16, 12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 8, bottom: 12),
-            child: Text(
-              title,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: Color(0xFF1A1A2E),
-              ),
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+              Icon(Icons.trending_up, color: color.withOpacity(0.5), size: 20),
+            ],
           ),
-
-          isEmpty
-              ? SizedBox(
-            height: 200,
-            child: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.show_chart,
-                      color: Colors.grey.shade300, size: 48),
-                  const SizedBox(height: 8),
-                  Text(
-                    'No data yet',
-                    style: TextStyle(
-                        color: Colors.grey.shade400, fontSize: 13),
-                  ),
-                ],
-              ),
-            ),
-          )
+          const SizedBox(height: 25),
+          values.isEmpty
+              ? const SizedBox(height: 200, child: Center(child: Text("Waiting for sensor data...", style: TextStyle(color: Colors.grey))))
               : SizedBox(
             height: 200,
             child: LineChart(
               LineChartData(
-                minY: minY,
-                maxY: maxY,
-                clipData: FlClipData.all(),
-
-                // ── Grid ──────────────────────────────────────
-                gridData: FlGridData(
-                  show: true,
-                  drawVerticalLine: true,
-                  horizontalInterval: interval,
-                  verticalInterval: labelStep.toDouble(),
-                  getDrawingHorizontalLine: (_) => FlLine(
-                    color: const Color(0xFFE8ECF0),
-                    strokeWidth: 1,
-                  ),
-                  getDrawingVerticalLine: (_) => FlLine(
-                    color: const Color(0xFFE8ECF0),
-                    strokeWidth: 1,
-                  ),
-                ),
-
-                // ── Border ────────────────────────────────────
-                borderData: FlBorderData(
-                  show: true,
-                  border: Border(
-                    bottom: BorderSide(
-                        color: Colors.grey.shade300, width: 1),
-                    left: BorderSide(
-                        color: Colors.grey.shade300, width: 1),
-                    right: const BorderSide(color: Colors.transparent),
-                    top: const BorderSide(color: Colors.transparent),
-                  ),
-                ),
-
-                // ── Axis Titles ───────────────────────────────
+                minY: minY, maxY: maxY,
+                gridData: FlGridData(show: true, horizontalInterval: interval, drawVerticalLine: false, getDrawingHorizontalLine: (value) => FlLine(color: Colors.grey.withOpacity(0.1), strokeWidth: 1)),
                 titlesData: FlTitlesData(
-                  // Y-axis — show values on the left
-                  leftTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 44,
-                      interval: interval,
-                      getTitlesWidget: (value, _) => Padding(
-                        padding: const EdgeInsets.only(right: 6),
-                        child: Text(
-                          value.toStringAsFixed(
-                              value % 1 == 0 ? 0 : 1),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFF8A94A6),
-                          ),
-                          textAlign: TextAlign.right,
-                        ),
-                      ),
-                    ),
-                  ),
-                  // X-axis — show date/time labels on the bottom
+                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 35, interval: interval)),
                   bottomTitles: AxisTitles(
                     sideTitles: SideTitles(
                       showTitles: true,
-                      reservedSize: 28,
+                      reservedSize: 30,
                       interval: 1,
-                      getTitlesWidget: (value, _) {
-                        final index = value.toInt();
-                        if (index < 0 || index >= xLabels.length) {
-                          return const SizedBox.shrink();
-                        }
-                        if (index % labelStep != 0) {
-                          return const SizedBox.shrink();
-                        }
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: Text(
-                            xLabels[index],
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: Color(0xFF8A94A6),
-                            ),
-                          ),
-                        );
+                      getTitlesWidget: (value, meta) {
+                        int index = value.toInt();
+                        if (index < 0 || index >= xLabels.length) return const SizedBox();
+                        return Text(xLabels[index], style: const TextStyle(color: Colors.grey, fontSize: 9));
                       },
                     ),
                   ),
-                  rightTitles: AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
-                  topTitles: AxisTitles(
-                      sideTitles: SideTitles(showTitles: false)),
                 ),
-
-                // ── Line ──────────────────────────────────────
+                borderData: FlBorderData(show: false),
                 lineBarsData: [
                   LineChartBarData(
                     spots: spots,
                     isCurved: true,
-                    curveSmoothness: 0.35,
                     color: color,
-                    barWidth: 2.5,
+                    barWidth: 3,
                     isStrokeCapRound: true,
-                    dotData: FlDotData(
-                      show: true,
-                      getDotPainter: (spot, _, __, ___) =>
-                          FlDotCirclePainter(
-                            radius: 3,
-                            color: Colors.white,
-                            strokeWidth: 2,
-                            strokeColor: color,
-                          ),
-                    ),
+                    dotData: FlDotData(show: values.length < 10), // إظهار النقاط فقط إذا كانت البيانات قليلة
                     belowBarData: BarAreaData(
                       show: true,
                       gradient: LinearGradient(
-                        colors: [
-                          gradientColor.withOpacity(0.5),
-                          gradientColor.withOpacity(0.0),
-                        ],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
+                        colors: [color.withOpacity(0.2), color.withOpacity(0.0)],
+                        begin: Alignment.topCenter, end: Alignment.bottomCenter,
                       ),
                     ),
                   ),
                 ],
-
-                // ── Touch Tooltip ─────────────────────────────
-                lineTouchData: LineTouchData(
-                  touchTooltipData: LineTouchTooltipData(
-                    getTooltipColor: (touchedSpot) => const Color(0xFF1A1A2E),
-                    getTooltipItems: (spots) => spots
-                        .map((s) => LineTooltipItem(
-                      s.y.toStringAsFixed(1),
-                      const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ))
-                        .toList(),
-                  ),
-                ),
               ),
             ),
           ),

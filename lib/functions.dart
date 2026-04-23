@@ -1,7 +1,38 @@
 import 'package:babycare/core/colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
+Future<Map<String, dynamic>?> getUserInfo() async {
+  try {
+    // 1. الحصول على المستخدم الحالي
+    User? user = FirebaseAuth.instance.currentUser;
+
+    if (user != null) {
+      // 2. الوصول للمسار الظاهر في الصورة
+      DocumentSnapshot doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid) // الـ ID الخاص بالمستخدم
+          .collection('profile')
+          .doc('info') // الوثيقة التي تحتوي على birthDate و gender
+          .get();
+
+      if (doc.exists) {
+        return doc.data() as Map<String, dynamic>;
+      } else {
+        print("الوثيقة غير موجودة في Firebase");
+        return null;
+      }
+    } else {
+      print("لا يوجد مستخدم مسجل حالياً");
+      return null;
+    }
+  } catch (e) {
+    print("خطأ أثناء جلب البيانات: $e");
+    return null;
+  }
+}
 Color tempStatus(double temp) {
   if (temp >= 36.5 && temp <= 37.5) {
     return BabyCareColors.normalGreen;
@@ -67,31 +98,14 @@ String calculateAge({
     return '';
   }
 }
+  List<String> _getVaccinationsByAge(int months) {
+    if (months <= 0) return ["Hepatitis B (Birth dose)"];
+    if (months == 1) return ["Hepatitis B (2nd dose)"];
+    if (months == 2) return ["DTaP", "IPV", "Hib", "PCV13", "Rotavirus"];
+    if (months >= 4 && months < 6) return ["DTaP", "IPV", "Hib", "PCV13", "Rotavirus (2nd doses)"];
+    if (months >= 6 && months < 12) return ["Flu vaccine", "Hepatitis B", "DTaP"];
+    if (months >= 12) return ["MMR", "Chickenpox", "Hepatitis A"];
 
-int convertAgeTextToMonths(String ageText) {
-  if (ageText.isEmpty) return 0;
-
-  final regex = RegExp(r'(\d+)\s*year');
-  final regexMonth = RegExp(r'(\d+)\s*month');
-
-  int years = 0;
-  int months = 0;
-
-  final yearMatch = regex.firstMatch(ageText);
-  final monthMatch = regexMonth.firstMatch(ageText);
-
-  if (yearMatch != null) years = int.parse(yearMatch.group(1)!);
-  if (monthMatch != null) months = int.parse(monthMatch.group(1)!);
-
-  return years * 12 + months;
-}
-
-String ageDisplay(int ageYear, int ageMonth) {
-  if (ageYear == 0) {
-    return "$ageMonth month(s)";
-  } else if (ageMonth == 0) {
-    return "$ageYear year(s)";
-  } else {
-    return "$ageYear year(s) and $ageMonth month(s)";
+    return ["Consult doctor for upcoming vaccines"];
   }
-}
+

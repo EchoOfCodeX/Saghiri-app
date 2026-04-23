@@ -1,54 +1,143 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class BabyInfoProvider with ChangeNotifier {
-  String ? _childName ;
-  String ?_childLastName ;
-  String ?_gender = 'girl';
-  DateTime ?_birthDate = DateTime(2023, 12, 1); // Default birth date
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
 
-  // --- Getters ---
-  String ?get childName => _childName;
-  String ?get childLastName => _childLastName;
-  String ?get gender => _gender;
-  DateTime ? get birthDate => _birthDate;
+  String? childName;
+  String? childLastName;
+  String? gender;
+  DateTime birthDate = DateTime.now();
+  List<String> completedVaccines = [];
 
-  // Automatically calculates age in months based on the current date
-  int get ageInMonths {
-    final now = DateTime.now();
-    return (now.year - _birthDate!.year) * 12 + now.month - _birthDate!.month;
-  }
+  // --- حسابات العمر ---
+  int get _totalDays => DateTime.now().difference(birthDate).inDays;
+  int get ageYears => _totalDays ~/ 365;
+  int get ageMonths => (_totalDays % 365) ~/ 30;
 
-  // Returns a readable string like "1 year 2 months"
   String get readableAge {
-    int totalMonths = ageInMonths;
-    if (totalMonths < 12) return '$totalMonths month${totalMonths == 1 ? '' : 's'}';
-
-    int years = totalMonths ~/ 12;
-    int months = totalMonths % 12;
-    return months == 0 ? '$years year' : '$years years, $months months';
+    if (_totalDays < 30) return '$_totalDays days';
+    if (_totalDays < 365) return '${(_totalDays / 30).floor()} months';
+    return '${(_totalDays / 365).floor()} years';
   }
 
-  // --- Setters ---
-  void updateProfile({
-    String? name,
-    String? lastName,
-    String? gender,
-    DateTime? dob,
-  }) {
-    if (name != null) _childName = name;
-    if (lastName != null) _childLastName = lastName;
-    if (gender != null) _gender = gender;
-    if (dob != null) _birthDate = dob;
+  // --- جدول التطعيمات العالمي (Static Data) ---
+  List<String> getVaccinesForMonth(int months) {
+    Map<int, List<String>> schedule = {
+      0: ["Hepatitis B (Birth dose)"],
+      1: ["Hepatitis B (2nd dose)"],
+      2: ["DTaP", "IPV", "Hib", "PCV13", "Rotavirus"],
+      4: ["DTaP", "IPV", "Hib", "PCV13", "Rotavirus (2nd)"],
+      6: ["DTaP", "IPV", "Hib", "PCV13", "Hepatitis B (3rd)"],
+      12: ["MMR (1st dose)", "Varicella", "Hepatitis A"],
+      18: ["DTaP (4th dose)", "IPV (3rd dose)"],
+      24: ["Hepatitis A (2nd dose)"],
+    };
+    return schedule[months] ?? [];
+  }
 
+  // --- 1. جلب البيانات من Firebase ---
+  Future<void> fetchBabyData(String uid) async {
+    try {
+      DocumentSnapshot doc = await _db
+          .collection('users')
+          .doc(uid.trim())
+          .collection('profile')
+          .doc('info')
+          .get();
+
+      if (doc.exists && doc.data() != null) {
+        Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+
+        childName = data['childName']?.toString();
+        childLastName = data['childLastName']?.toString();
+        gender = data['gender']?.toString();
+
+        // جلب قائمة التطعيمات المكتملة
+        completedVaccines = List<String>.from(data['completedVaccines'] ?? []);
+
+        if (data['birthDate'] != null) {
+          if (data['birthDate'] is String) {
+            birthDate = DateTime.parse(data['birthDate']);
+          } else if (data['birthDate'] is Timestamp) {
+            birthDate = (data['birthDate'] as Timestamp).toDate();
+          }
+        }
+        notifyListeners();
+        print("✅ Baby data & vaccines loaded!");
+      }
+    } catch (e) {
+      print("❌ Error fetching baby data: $e");
+    }
+  }
+
+  // --- 2. حفظ/تحديث البيانات الأساسية في Firebase ---
+  Future<void> saveBabyData(String uid) async {
+    try {
+      await _db
+          .collection('users')
+          .doc(uid.trim())
+          .collection('profile')
+          .doc('info')
+          .set({
+        'childName': childName,
+        'childLastName': childLastName,
+        'gender': gender,
+        'birthDate': birthDate.toIso8601String(),
+        'completedVaccines': completedVaccines,
+      }, SetOptions(merge: true));
+
+      print("✅ Baby data saved successfully!");
+    } catch (e) {
+      print("❌ Error saving baby data: $e");
+      rethrow;
+    }
+  }
+
+  // --- 3. إدارة التطعيمات (Check/Uncheck) ---
+  Future<void> toggleVaccine(String uid, String vaccineName) async {
+    // تحديث محلي سريع للواجهة
+    if (completedVaccines.contains(vaccineName)) {
+      completedVaccines.remove(vaccineName);
+    } else {
+      completedVaccines.add(vaccineName);
+    }
     notifyListeners();
-    // Hint: You could call a function here to save to SharedPreferences/Database
+
+    try {
+      // تحديث Firebase في نفس الوثيقة
+      await _db
+          .collection('users')
+          .doc(uid.trim())
+          .collection('profile')
+          .doc('info')
+          .update({
+        'completedVaccines': completedVaccines,
+      });
+      print("✅ Firebase updated with vaccine: $vaccineName");
+    } catch (e) {
+      print("❌ Error updating vaccine in Firebase: $e");
+    }
   }
 
-  // Reset functionality (useful for logout or clearing data)
-  void reset() {
-    _childName = '';
-    _childLastName = '';
-    _birthDate = DateTime.now();
+  // --- 4. تحديث البيانات محلياً (للـ Forms) ---
+  void updateProfile({String? name, String? lastName, String? gender, DateTime? dob}) {
+    if (name != null) childName = name;
+    if (lastName != null) childLastName = lastName;
+    if (gender != null) this.gender = gender;
+    if (dob != null) birthDate = dob;
     notifyListeners();
   }
+
+  void clearData() {
+    childName = null;
+    childLastName = null;
+    gender = null;
+    birthDate = DateTime.now();
+    completedVaccines = [];
+    notifyListeners();
+  }
+
+
+
 }
