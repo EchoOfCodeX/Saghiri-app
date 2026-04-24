@@ -2,192 +2,191 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fl_chart/fl_chart.dart';
 import '../providers/Health_provider.dart';
-import '../providers/auth_provider.dart'; // أضفنا هذا لجلب الـ UID
 import 'package:babycare/core/colors.dart';
+// تأكدي أن مسار الموديل صحيح لديكِ
+import 'package:babycare/models/health_recod.dart';
 
-enum DateRangeType { today, last7, last30 }
+// ─────────────────────────────────────────────
+// Model للملخص اليومي لنبض القلب
+// ─────────────────────────────────────────────
+class DayHeartRateSummary {
+  final String dayLabel;
+  final double average;
+  final double max;
+  final double min;
+  final List<Reading> readings;
 
-class History extends StatefulWidget {
+  DayHeartRateSummary({
+    required this.dayLabel,
+    required this.average,
+    required this.max,
+    required this.min,
+    required this.readings,
+  });
+}
+
+// دالة معالجة القراءات لتحويلها لملخصات يومية
+List<DayHeartRateSummary> processHeartRateReadings(List<Reading> allReadings) {
+  if (allReadings.isEmpty) return [];
+
+  final Map<String, List<Reading>> grouped = {};
+  for (final r in allReadings) {
+    final key = "${r.time.year}-${r.time.month}-${r.time.day}";
+    grouped.putIfAbsent(key, () => []).add(r);
+  }
+
+  final List<DayHeartRateSummary> result = [];
+  grouped.forEach((_, readings) {
+    final values = readings.map((r) => r.value).toList();
+    final double avg = values.reduce((a, b) => a + b) / values.length;
+    final double max = values.reduce((a, b) => a > b ? a : b);
+    final double min = values.reduce((a, b) => a < b ? a : b);
+    final d = readings.first.time;
+    result.add(DayHeartRateSummary(
+      dayLabel: "${d.day}/${d.month}",
+      average: avg,
+      max: max,
+      min: min,
+      readings: readings,
+    ));
+  });
+
+  return result;
+}
+
+class History extends StatelessWidget {
   const History({super.key});
 
   @override
-  State<History> createState() => _HistoryState();
-}
-
-class _HistoryState extends State<History> {
-  DateRangeType _selectedRange = DateRangeType.today;
-
-  @override
-  void initState() {
-    super.initState();
-    // جلب البيانات من Firebase فور فتح الصفحة
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final auth = Provider.of<AuthProvider>(context, listen: false);
-      if (auth.user != null) {
-        Provider.of<Health>(context, listen: false).fetchVitalsHistory(auth.user!.uid);
-      }
-    });
-  }
-
-  // ─── منطق معالجة البيانات (تقسيم الفترات) ──────────────────────────────
-  List<double> _processData(List<double> rawValues) {
-    if (rawValues.isEmpty) return [];
-
-    if (_selectedRange == DateRangeType.today) {
-      if (rawValues.length >= 4) {
-        int step = rawValues.length ~/ 4;
-        return [
-          rawValues[0 * step],
-          rawValues[1 * step],
-          rawValues[2 * step],
-          rawValues[3 * step],
-        ];
-      }
-      return rawValues;
-    }
-
-    int limit = _selectedRange == DateRangeType.last7 ? 7 : 30;
-    return rawValues.length > limit
-        ? rawValues.sublist(rawValues.length - limit)
-        : rawValues;
-  }
-
-  List<String> _getXLabels(int count) {
-    if (_selectedRange == DateRangeType.today) {
-      return ['Night', 'Morning', 'Afternoon', 'Evening'];
-    }
-    final now = DateTime.now();
-    return List.generate(count, (i) {
-      if (_selectedRange == DateRangeType.last7) {
-        final day = now.subtract(Duration(days: count - 1 - i));
-        return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][day.weekday - 1];
-      } else {
-        return '${i + 1}';
-      }
-    });
-  }
-
-  List<FlSpot> _buildSpots(List<double> values) {
-    return values.asMap().entries
-        .map((e) => FlSpot(e.key.toDouble(), e.value))
-        .toList();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    // نستخدم watch لكي يتم تحديث الصفحة تلقائياً عند جلب البيانات
-    final health = context.watch<Health>();
-
-    final tempValues = _processData(health.tempHistory);
-    final heartValues = _processData(health.heartRateHistory);
-    final breathValues = _processData(health.breathingHistory);
+    final health = Provider.of<Health>(context);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FB),
       appBar: AppBar(
-        title: const Text("Medical History", style: TextStyle(color: BabyCareColors.secondGreen)),
+        title: const Text("Health History", style: TextStyle(color: BabyCareColors.secondGreen, fontWeight: FontWeight.bold)),
         backgroundColor: Colors.white,
         elevation: 0,
         centerTitle: true,
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildDateRangeSection(),
+            _buildTemperatureChart(health),
             const SizedBox(height: 24),
-
-            _buildChartSection(
-              title: 'Temperature (°C)',
-              values: tempValues,
-              color: const Color(0xFFE57373),
-              minY: 34.0,
-              maxY: 42.0,
-              interval: 1.0,
-            ),
-
+            _buildHeartChart(context, health),
             const SizedBox(height: 24),
-
-            _buildChartSection(
-              title: 'Heart Rate (BPM)',
-              values: heartValues,
-              color: BabyCareColors.blueColors,
-              minY: 40.0,
-              maxY: 200.0,
-              interval: 40,
-            ),
-
-            const SizedBox(height: 24),
-
-            _buildChartSection(
-              title: 'Breathing Rate (RPM)', // تم تغيير المسمى من O2 ليطابق الـ Provider
-              values: breathValues,
-              color: BabyCareColors.normalGreen,
-              minY: 10.0,
-              maxY: 80.0,
-              interval: 10,
-            ),
-            const SizedBox(height: 40),
+            _buildO2Chart(health),
+            const SizedBox(height: 40), // مسافة إضافية في الأسفل
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDateRangeSection() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8)],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Select Statistics Period', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: BabyCareColors.secondGreen)),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _rangeChip('Today', DateRangeType.today),
-              _rangeChip('7 Days', DateRangeType.last7),
-              _rangeChip('30 Days', DateRangeType.last30),
-            ],
-          ),
-        ],
+  static Widget _rotatedLabel(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: RotatedBox(
+        quarterTurns: 1,
+        child: Text(text, style: const TextStyle(fontSize: 9, color: Colors.grey)),
       ),
     );
   }
 
-  Widget _rangeChip(String label, DateRangeType type) {
-    final isSelected = _selectedRange == type;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedRange = type),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-        decoration: BoxDecoration(
-          color: isSelected ? BabyCareColors.primaryGreen : const Color(0xFFF0F2F5),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(label, style: TextStyle(color: isSelected ? Colors.white : Colors.black54, fontSize: 12, fontWeight: FontWeight.bold)),
-      ),
+  // 🌡 رسوم بيانية للحرارة
+  Widget _buildTemperatureChart(Health health) {
+    final readings = health.tempFull;
+    return _chartContainer(
+      title: "Temperature History",
+      subtitle: "Last 7 days (Daily checkups)",
+      color: const Color(0xFFE57373),
+      gradientColor: const Color(0xFFFFCDD2),
+      minY: 34,
+      maxY: 42,
+      spots: readings.asMap().entries.map((e) => FlSpot(e.key.toDouble(), e.value.value)).toList(),
+      bottomTitlesWidget: (value, _) {
+        final i = value.toInt();
+        if (i >= readings.length || i % 4 != 0) return const SizedBox.shrink();
+        final t = readings[i].time;
+        return _rotatedLabel("${t.day}/${t.month}");
+      },
     );
   }
 
-  Widget _buildChartSection({required String title, required List<double> values, required Color color, required double minY, required double maxY, required double interval}) {
-    final spots = _buildSpots(values);
-    final xLabels = _getXLabels(values.length);
+  // ❤️ رسوم بيانية لنبض القلب (مع إمكانية النقر للتفاصيل)
+  Widget _buildHeartChart(BuildContext context, Health health) {
+    final List<DayHeartRateSummary> summaries = processHeartRateReadings(health.heartRateFull);
 
+    return _chartContainer(
+      title: "Heart Rate",
+      subtitle: "Daily Average (Tap for 24h details)",
+      color: BabyCareColors.blueColors,
+      gradientColor: BabyCareColors.containersColors,
+      minY: 40,
+      maxY: 180,
+      spots: summaries.asMap().entries.map((e) => FlSpot(e.key.toDouble(), e.value.average)).toList(),
+      bottomTitlesWidget: (value, _) {
+        final i = value.toInt();
+        if (i >= summaries.length || i % 2 != 0) return const SizedBox.shrink();
+        return _rotatedLabel(summaries[i].dayLabel);
+      },
+      onTap: (index) {
+        if (index >= summaries.length) return;
+        final s = summaries[index];
+        _showDayDetail(context, s.dayLabel, s.average, s.max, s.min, s.readings);
+      },
+    );
+  }
+
+  // 🫁 رسوم بيانية للتنفس
+  Widget _buildO2Chart(Health health) {
+    final readings = health.o2Full;
+    return _chartContainer(
+      title: "Breathing Rate",
+      subtitle: "Daily monitoring",
+      color: BabyCareColors.normalGreen,
+      gradientColor: BabyCareColors.reminderColors,
+      minY: 10,
+      maxY: 60,
+      spots: readings.asMap().entries.map((e) => FlSpot(e.key.toDouble(), e.value.value)).toList(),
+      bottomTitlesWidget: (value, _) {
+        final i = value.toInt();
+        if (i >= readings.length || i % 2 != 0) return const SizedBox.shrink();
+        final t = readings[i].time;
+        return _rotatedLabel("${t.day}/${t.month}");
+      },
+    );
+  }
+
+  void _showDayDetail(BuildContext context, String dayLabel, double avg, double max, double min, List<Reading> readings) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _DayDetailSheet(dayLabel: dayLabel, avg: avg, max: max, min: min, readings: readings),
+    );
+  }
+
+  Widget _chartContainer({
+    required String title,
+    required String subtitle,
+    required Color color,
+    required Color gradientColor,
+    required double minY,
+    required double maxY,
+    required List<FlSpot> spots,
+    required Widget Function(double, TitleMeta) bottomTitlesWidget,
+    void Function(int)? onTap,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)],
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,35 +194,29 @@ class _HistoryState extends State<History> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-              Icon(Icons.trending_up, color: color.withOpacity(0.5), size: 20),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  Text(subtitle, style: TextStyle(fontSize: 12, color: Colors.grey[500])),
+                ],
+              ),
+              if (onTap != null) Icon(Icons.touch_app, size: 18, color: color.withOpacity(0.6)),
             ],
           ),
-          const SizedBox(height: 25),
-          values.isEmpty
-              ? const SizedBox(height: 200, child: Center(child: Text("Waiting for sensor data...", style: TextStyle(color: Colors.grey))))
-              : SizedBox(
-            height: 200,
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 180,
             child: LineChart(
               LineChartData(
-                minY: minY, maxY: maxY,
-                gridData: FlGridData(show: true, horizontalInterval: interval, drawVerticalLine: false, getDrawingHorizontalLine: (value) => FlLine(color: Colors.grey.withOpacity(0.1), strokeWidth: 1)),
+                minY: minY,
+                maxY: maxY,
+                gridData: FlGridData(show: true, drawVerticalLine: false, getDrawingHorizontalLine: (value) => FlLine(color: Colors.grey.withOpacity(0.1), strokeWidth: 1)),
                 titlesData: FlTitlesData(
-                  topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 35, interval: interval)),
-                  bottomTitles: AxisTitles(
-                    sideTitles: SideTitles(
-                      showTitles: true,
-                      reservedSize: 30,
-                      interval: 1,
-                      getTitlesWidget: (value, meta) {
-                        int index = value.toInt();
-                        if (index < 0 || index >= xLabels.length) return const SizedBox();
-                        return Text(xLabels[index], style: const TextStyle(color: Colors.grey, fontSize: 9));
-                      },
-                    ),
-                  ),
+                  topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                  bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40, getTitlesWidget: bottomTitlesWidget)),
+                  leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 30, getTitlesWidget: (v, _) => Text(v.toInt().toString(), style: const TextStyle(fontSize: 10, color: Colors.grey)))),
                 ),
                 borderData: FlBorderData(show: false),
                 lineBarsData: [
@@ -232,22 +225,88 @@ class _HistoryState extends State<History> {
                     isCurved: true,
                     color: color,
                     barWidth: 3,
-                    isStrokeCapRound: true,
-                    dotData: FlDotData(show: values.length < 10), // إظهار النقاط فقط إذا كانت البيانات قليلة
+                    dotData: const FlDotData(show: false),
                     belowBarData: BarAreaData(
                       show: true,
-                      gradient: LinearGradient(
-                        colors: [color.withOpacity(0.2), color.withOpacity(0.0)],
-                        begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                      ),
+                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [color.withOpacity(0.2), color.withOpacity(0)]),
                     ),
                   ),
                 ],
+                lineTouchData: LineTouchData(
+                  touchCallback: (event, response) {
+                    if (onTap != null && event is FlTapUpEvent && response?.lineBarSpots != null) {
+                      onTap(response!.lineBarSpots!.first.x.toInt());
+                    }
+                  },
+                ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────
+// الـ Bottom Sheet لعرض تفاصيل اليوم (نبض القلب)
+// ─────────────────────────────────────────────
+class _DayDetailSheet extends StatelessWidget {
+  final String dayLabel;
+  final double avg;
+  final double max;
+  final double min;
+  final List<Reading> readings;
+
+  const _DayDetailSheet({required this.dayLabel, required this.avg, required this.max, required this.min, required this.readings});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(width: 50, height: 5, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(10))),
+          const SizedBox(height: 20),
+          Text("Details for $dayLabel", style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _statTile("Avg", avg.toInt().toString(), Colors.blue),
+              _statTile("Max", max.toInt().toString(), Colors.red),
+              _statTile("Min", min.toInt().toString(), Colors.orange),
+            ],
+          ),
+          const SizedBox(height: 20),
+          // عرض القراءات كقائمة بسيطة
+          SizedBox(
+            height: 200,
+            child: ListView.builder(
+              itemCount: readings.length,
+              itemBuilder: (context, index) {
+                final r = readings[index];
+                return ListTile(
+                  leading: const Icon(Icons.favorite, color: Colors.redAccent, size: 20),
+                  title: Text("${r.value.toInt()} bpm"),
+                  trailing: Text("${r.time.hour}:${r.time.minute.toString().padLeft(2, '0')}", style: const TextStyle(color: Colors.grey)),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _statTile(String label, String value, Color color) {
+    return Column(
+      children: [
+        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+        Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+      ],
     );
   }
 }

@@ -11,6 +11,7 @@ import 'package:provider/provider.dart';
 import 'package:babycare/providers/auth_provider.dart';
 import 'package:babycare/providers/Babyinfo_provider.dart';
 import 'package:babycare/providers/Health_provider.dart';
+import 'package:babycare/providers/cry_provider.dart';
 
 // استيراد الصفحات
 import 'package:babycare/pages/Login.dart';
@@ -49,6 +50,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => BabyInfoProvider()),
         ChangeNotifierProvider(create: (_) => Health()),
         ChangeNotifierProvider(create: (_) => ReminderProvider()),
+        ChangeNotifierProvider(create: (_) => CryProvider()),
       ],
       child: const MyApp(),
     ),

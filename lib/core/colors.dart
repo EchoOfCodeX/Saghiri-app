@@ -9,4 +9,5 @@ class BabyCareColors {
   static const Color containersColors = Color(0xffcae7fc);
   static const Color reminderColors = Color(0xffe7fcca);
   static const Color babypink = Color(0xfffccae7);
+  static const Color white = Colors.white;
 }

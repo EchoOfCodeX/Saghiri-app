@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:babycare/providers/auth_provider.dart';
 import 'package:babycare/providers/Babyinfo_provider.dart';
 import 'package:babycare/core/colors.dart';
+import 'Singup.dart'; // تأكدي من تسمية الملف بشكل صحيح (SignUpPage)
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -12,26 +13,61 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passController = TextEditingController();
+  bool _obscure = true;
   bool _isLoading = false;
 
-  // --- دالة تسجيل الدخول المطورة ---
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passController.dispose();
+    super.dispose();
+  }
+
+  // تصميم الحقول الموحد (UI من الملف الأول)
+  InputDecoration _inputDecoration({
+    required IconData icon,
+    required String hint,
+    Widget? suffixIcon,
+  }) {
+    return InputDecoration(
+      prefixIcon: Icon(icon, color: BabyCareColors.secondGreen),
+      suffixIcon: suffixIcon,
+      hintText: hint,
+      filled: true,
+      fillColor: Colors.white.withOpacity(0.9),
+      contentPadding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 16.0),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16.0),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16.0),
+        borderSide: BorderSide(color: BabyCareColors.secondGreen, width: 2.0),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16.0),
+        borderSide: const BorderSide(color: BabyCareColors.dangerRed, width: 2.0),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16.0),
+        borderSide: const BorderSide(color: BabyCareColors.dangerRed, width: 2.0),
+      ),
+    );
+  }
+
+  // منطق تسجيل الدخول (Logic من الملف الثاني)
   Future<void> _handleLogin() async {
-    // 1. التحقق من الحقول
-    if (_emailController.text.trim().isEmpty || _passController.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please fill all fields")),
-      );
-      return;
-    }
+    if (!(_formKey.currentState?.validate() ?? false)) return;
 
     setState(() => _isLoading = true);
 
     final authProvider = context.read<AuthProvider>();
 
     try {
-      // 2. محاولة تسجيل الدخول عبر Firebase
+      // محاولة تسجيل الدخول عبر Firebase باستخدام البريد
       String? result = await authProvider.login(
         email: _emailController.text.trim(),
         password: _passController.text.trim(),
@@ -42,20 +78,28 @@ class _LoginPageState extends State<LoginPage> {
         if (mounted) {
           final String uid = authProvider.user!.uid;
 
-          // جلب بيانات الطفل في الخلفية (بدون await) لسرعة الانتقال
-          // الـ Consumer في الـ Home سيتكفل بعرضها فور وصولها
+          // جلب بيانات الطفل من Firebase
           context.read<BabyInfoProvider>().fetchBabyData(uid);
 
-          // الانتقال الفوري لصفحة الرئيسية
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: const Text('Welcome Back! 👶'),
+              backgroundColor: BabyCareColors.secondGreen,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+          );
+
+          // الانتقال الفوري للصفحة الرئيسية
           Navigator.pushReplacementNamed(context, '/Home');
         }
       } else {
-        // فشل الدخول (خطأ من Firebase) ❌
+        // فشل الدخول ❌
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(result),
-              backgroundColor: Colors.redAccent,
+              backgroundColor: BabyCareColors.dangerRed,
               behavior: SnackBarBehavior.floating,
             ),
           );
@@ -74,112 +118,160 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
+    final mq = MediaQuery.of(context);
+
     return Scaffold(
       backgroundColor: BabyCareColors.primaryGreen,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const SizedBox(height: 60),
-              // أيقونة التطبيق
-              const Icon(Icons.child_care, size: 100, color: BabyCareColors.secondGreen),
-              const SizedBox(height: 20),
-              const Text(
-                "Welcome Back",
-                style: TextStyle(
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: BabyCareColors.secondGreen,
-                ),
-              ),
-              const SizedBox(height: 40),
-
-              // حقل البريد الإلكتروني
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                decoration: _inputDecoration(hint: "Email", icon: Icons.email),
-              ),
-              const SizedBox(height: 15),
-
-              // حقل كلمة المرور
-              TextField(
-                controller: _passController,
-                obscureText: true,
-                decoration: _inputDecoration(hint: "Password", icon: Icons.lock),
-              ),
-
-              const SizedBox(height: 30),
-
-              // زر الدخول
-              SizedBox(
-                width: double.infinity,
-                height: 55,
-                child: ElevatedButton(
-                  onPressed: _isLoading ? null : _handleLogin,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: BabyCareColors.secondGreen,
-                    elevation: 2,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                  ),
-                  child: _isLoading
-                      ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text(
-                    "Login",
-                    style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold
-                    ),
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-
-              // رابط الانتقال لإنشاء حساب
-              TextButton(
-                onPressed: () => Navigator.pushNamed(context, '/SignUp'),
-                child: const Text(
-                  "Don't have an account? Sign Up",
-                  style: TextStyle(
-                      color: BabyCareColors.secondGreen,
-                      fontWeight: FontWeight.w600
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-            ],
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          image: DecorationImage(
+            image: AssetImage("assets/background_babycare.jpg"), // تأكدي من وجود الصورة
+            fit: BoxFit.cover,
           ),
         ),
-      ),
-    );
-  }
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: Column(
+                children: [
+                  const SizedBox(height: 40),
+                  // أيقونة التطبيق (التصميم الجمالي)
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.child_care,
+                      size: 80,
+                      color: BabyCareColors.secondGreen,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Text(
+                    'Saghiri',
+                    style: TextStyle(
+                      color: BabyCareColors.secondGreen,
+                      fontSize: 40,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const Text(
+                    'We watch , you love',
+                    style: TextStyle(color: BabyCareColors.secondGreen, fontSize: 14),
+                  ),
+                  const SizedBox(height: 50),
 
-  // تصميم الحقول الموحد
-  InputDecoration _inputDecoration({required String hint, required IconData icon}) {
-    return InputDecoration(
-      prefixIcon: Icon(icon, color: BabyCareColors.secondGreen),
-      hintText: hint,
-      hintStyle: const TextStyle(color: Colors.grey),
-      filled: true,
-      fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(vertical: 18),
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(15),
-        borderSide: const BorderSide(color: BabyCareColors.secondGreen, width: 1),
+                  // فورم تسجيل الدخول
+                  Form(
+                    key: _formKey,
+                    child: Column(
+                      children: [
+                        TextFormField(
+                          controller: _emailController,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: _inputDecoration(
+                            icon: Icons.email,
+                            hint: 'Email Address',
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) return "Please enter your email";
+                            if (!value.contains('@')) return "Please enter a valid email";
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        TextFormField(
+                          controller: _passController,
+                          obscureText: _obscure,
+                          decoration: _inputDecoration(
+                            icon: Icons.lock,
+                            hint: 'Password',
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscure ? Icons.visibility : Icons.visibility_off,
+                                color: BabyCareColors.secondGreen,
+                              ),
+                              onPressed: () => setState(() => _obscure = !_obscure),
+                            ),
+                          ),
+                          validator: (value) {
+                            if (value == null || value.isEmpty) return "Please enter your password";
+                            if (value.length < 6) return "Password must be at least 6 characters";
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 10),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () {},
+                            child: const Text(
+                              'Forgot Password?',
+                              style: TextStyle(color: BabyCareColors.secondGreen, fontWeight: FontWeight.w500),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+
+                        // زر تسجيل الدخول
+                        SizedBox(
+                          width: double.infinity,
+                          height: 55,
+                          child: ElevatedButton(
+                            onPressed: _isLoading ? null : _handleLogin,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: BabyCareColors.secondGreen,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              elevation: 3,
+                            ),
+                            child: _isLoading
+                                ? const CircularProgressIndicator(color: Colors.white)
+                                : const Text(
+                              'Login',
+                              style: TextStyle(fontSize: 18, color: Colors.white, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+
+                  // رابط إنشاء حساب
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text("Don't have an account? ", style: TextStyle(color: BabyCareColors.secondGreen)),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => const SignUpPage()),
+                          );
+                        },
+                        child: const Text(
+                          "Sign Up",
+                          style: TextStyle(
+                            color: BabyCareColors.secondGreen,
+                            fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 30),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
