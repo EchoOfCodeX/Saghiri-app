@@ -17,12 +17,13 @@ import 'package:babycare/providers/cry_provider.dart';
 import 'package:babycare/pages/Login.dart';
 import 'package:babycare/pages/Singup.dart';
 import 'package:babycare/pages/Home.dart';
+import 'package:babycare/pages/Welcome.dart'; // تأكد أن اسم الملف مطابق لما لديك
 
 void main() async {
   // 1. التأكد من تهيئة Flutter
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 2. تهيئة Firebase (يجب أن تكون قبل خدمات التنبيهات)
+  // 2. تهيئة Firebase
   await Firebase.initializeApp(
     options: const FirebaseOptions(
       apiKey: "AIzaSyAX26pbeLte0nI-OJbDa6RPuZnRmrGEK_U",
@@ -33,7 +34,7 @@ void main() async {
     ),
   );
 
-  // 3. تهيئة خدمات التنبيهات بعد تشغيل Firebase
+  // 3. تهيئة خدمات التنبيهات
   await NotificationService.init();
   await FCMService.init();
 
@@ -68,35 +69,15 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.teal,
         useMaterial3: true,
+        // ضبط اللون الخلفي الافتراضي للتطبيق
+        scaffoldBackgroundColor: const Color(0xffe0f2e9),
       ),
-      home: StreamBuilder<User?>(
-        stream: FirebaseAuth.instance.authStateChanges(),
-        builder: (context, snapshot) {
-          // 1. حالة الانتظار
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
 
-          // 2. إذا وجدنا مستخدماً مسجلاً دخول مسبقاً
-          if (snapshot.hasData && snapshot.data != null) {
-            final String uid = snapshot.data!.uid;
+      // هنا التغيير الجوهري:
+      // بدلاً من استخدام StreamBuilder هنا، سنبدأ دائماً بصفحة Welcome
+      // وصفحة Welcome هي التي ستحدد الوجهة التالية بعد انتهاء الأنميشن
+      home: const Welcome(),
 
-            // جلب بيانات الطفل فوراً
-            Future.microtask(() {
-              if (context.mounted) {
-                Provider.of<BabyInfoProvider>(context, listen: false).fetchBabyData(uid);
-              }
-            });
-
-            return const Home();
-          }
-
-          // 3. إذا لم يجد مستخدماً
-          return const LoginPage();
-        },
-      ),
       routes: {
         '/Login': (context) => const LoginPage(),
         '/SignUp': (context) => const SignUpPage(),

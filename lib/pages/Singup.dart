@@ -146,7 +146,7 @@ class _SignUpPageState extends State<SignUpPage> {
             child: Column(
               children: [
                 const SizedBox(height: 40),
-                const Text('Baby Care',
+                const Text('Saghiri',
                     style: TextStyle(color: BabyCareColors.secondGreen, fontSize: 32, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
                 const Text("Create your baby's profile",

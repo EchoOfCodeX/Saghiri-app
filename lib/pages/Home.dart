@@ -146,6 +146,26 @@ class _HomeState extends State<Home> {
                   ),
                 ],
               ),
+              const SizedBox(height: 16),
+
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton.icon(
+                  onPressed: () {
+                    context.read<CryProvider>().dismissResult();
+                    setState(() => _currentIndex = 3); // الانتقال لصفحة AI
+                  },
+                  icon: const Icon(Icons.chat_bubble_outline, size: 18),
+                  label: const Text('Ask Chatbot'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: BabyCareColors.secondGreen,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
@@ -219,7 +239,7 @@ class _HomeState extends State<Home> {
                 Text(
                   "${babyInfo.childName} ${babyInfo.childLastName ?? ''}",
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 14,
                     fontWeight: FontWeight.bold,
                     color: BabyCareColors.secondGreen,
                   ),
@@ -227,7 +247,7 @@ class _HomeState extends State<Home> {
                 Text(
                   babyInfo.readableAge,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 10,
                     color: BabyCareColors.secondGreen,
                   ),
                 ),
@@ -310,7 +330,8 @@ class _HomeState extends State<Home> {
       ),
 
       // ── Mic FAB (hold to record cry) ───────────────────────────────────────
-      floatingActionButton: GestureDetector(
+
+      floatingActionButton: _currentIndex == 0 ?  GestureDetector(
         onLongPressStart: (_) => _onMicHold(),
         onLongPressEnd:   (_) => _onMicRelease(),
         child: Container(
@@ -338,7 +359,7 @@ class _HomeState extends State<Home> {
             size: 28,
           ),
         ),
-      ),
+      ): null,
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
@@ -356,13 +377,12 @@ class HomeContent extends StatefulWidget {
 class _HomeContentState extends State<HomeContent> {
   @override
   Widget build(BuildContext context) {
-    final rp          = context.watch<ReminderProvider>();
+    final rp = context.watch<ReminderProvider>();
     final babyProvider = context.watch<BabyInfoProvider>();
-    final auth        = context.read<AuthProvider>();
-    final health      = context.watch<Health>();
-    final uid         = auth.user?.uid ?? "";
+    final auth = context.read<AuthProvider>();
+    final health = context.watch<Health>();
+    final uid = auth.user?.uid ?? "";
 
-    // Today's manual reminders
     final todayTasks = rp.reminders.where((r) {
       final now = DateTime.now();
       return r.date.year == now.year &&
@@ -370,152 +390,176 @@ class _HomeContentState extends State<HomeContent> {
           r.date.day == now.day;
     }).toList();
 
-    // Auto-generated monthly vaccines
     final monthlyVaccines =
     babyProvider.getVaccinesForMonth(babyProvider.ageMonths);
 
-    // Combined progress
-    final int doneTasks    = todayTasks.where((r) => r.isDone).length;
+    final int doneTasks = todayTasks.where((r) => r.isDone).length;
     final int doneVaccines = monthlyVaccines
         .where((v) => babyProvider.completedVaccines.contains(v))
         .length;
-    final int totalDone  = doneTasks + doneVaccines;
+    final int totalDone = doneTasks + doneVaccines;
     final int totalCount = todayTasks.length + monthlyVaccines.length;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(12.0),
       child: Column(
         children: [
-          // ── Section title ──────────────────────────────────────────────────
-          const Align(
-            alignment: Alignment.centerLeft,
-            child: Padding(
-              padding: EdgeInsets.symmetric(vertical: 15.0),
-              child: Text(
-                "Real-time Vital Signs:",
-                style: TextStyle(
-                  fontSize: 20,
-                  color: BabyCareColors.secondGreen,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ),
 
-          // ── Vital cards ───────────────────────────────────────────────────
-          Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: _buildCard(
-                      context,
-                      "Temperature",
-                      "${health.temp ?? '-'} °C",
-                      FontAwesomeIcons.thermometerThreeQuarters,
-                      tempStatus(health.temp ?? 0),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: _buildCard(
-                      context,
-                      "Heart Rate",
-                      "${health.heartRate ?? '-'} bpm",
-                      FontAwesomeIcons.heartbeat,
-                      heartStatus(health.heartRate ?? 0),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              _buildCard(
-                context,
-                "Breathing",
-                "${health.breathing ?? health.breathing ?? '-'} rpm",
-                FontAwesomeIcons.lungs,
-                breathStatus(health.breathing ?? health.breathing ?? 0),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 30),
-
-          // ── Progress header ────────────────────────────────────────────────
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const Text(
-                "Reminders of today:",
-                style: TextStyle(
-                  fontSize: 20,
-                  color: BabyCareColors.secondGreen,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              Text("$totalDone / $totalCount done"),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: totalCount == 0 ? 0 : totalDone / totalCount,
-              minHeight: 7,
-              backgroundColor: Colors.grey.shade200,
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                  BabyCareColors.secondGreen),
-            ),
-          ),
-          const SizedBox(height: 15),
-
-          // ── Tasks + Vaccines list ──────────────────────────────────────────
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: BabyCareColors.primaryGreen.withOpacity(0.05),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: (todayTasks.isEmpty && monthlyVaccines.isEmpty)
-                ? const Padding(
-              padding: EdgeInsets.all(20.0),
-              child: Center(
-                child: Text(
-                  "No tasks for today",
-                  style: TextStyle(color: Colors.grey),
-                ),
-              ),
-            )
-                : Column(
+          // ───── الجزء العلوي (أبيض) ─────
+          Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: Column(
               children: [
-                // Vaccines
-                ...monthlyVaccines.map(
-                      (vax) => _buildItemUI(
-                    title: vax,
-                    description: "Monthly Vaccination Required",
-                    isDone: babyProvider.completedVaccines.contains(vax),
-                    onTap: () => babyProvider.toggleVaccine(uid, vax),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 15.0),
+                    child: Text(
+                      "Real-time Vital Signs",
+                      style: TextStyle(
+                        fontSize: 20,
+                        color: BabyCareColors.secondGreen,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
                 ),
-                // Manual reminders
-                ...todayTasks.map(
-                      (r) => _buildItemUI(
-                    title: r.reminname,
-                    description: r.remindescrption,
-                    isDone: r.isDone,
-                    onTap: () =>
-                        context.read<ReminderProvider>().toggleStatus(uid, r),
-                  ),
+
+                Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _buildCard(
+                            context,
+                            "Temperature",
+                            "${health.temp ?? '-'} °C",
+                            FontAwesomeIcons.thermometerThreeQuarters,
+                            tempStatus(health.temp ?? 0),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: _buildCard(
+                            context,
+                            "Heart Rate",
+                            "${health.heartRate ?? '-'} bpm",
+                            FontAwesomeIcons.heartbeat,
+                            heartStatus(health.heartRate ?? 0),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _buildCard(
+                      context,
+                      "Breathing",
+                      "${health.breathing ?? '-'} rpm",
+                      FontAwesomeIcons.lungs,
+                      breathStatus(health.breathing ?? 0),
+                    ),
+                  ],
                 ),
+
+                const SizedBox(height: 30),
               ],
             ),
           ),
 
-          const SizedBox(height: 20),
+          // ───── الجزء السفلي (أخضر) ─────
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: const BoxDecoration(
+              color: BabyCareColors.primaryGreen,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(25),
+              ),
+            ),
+            child: Column(
+              children: [
+
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text(
+                      "Reminders of today",
+                      style: TextStyle(
+                        fontSize: 20,
+                        color: BabyCareColors.secondGreen,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    Text("$totalDone / $totalCount done"),
+                  ],
+                ),
+
+                const SizedBox(height: 8),
+
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: totalCount == 0 ? 0 : totalDone / totalCount,
+                    minHeight: 7,
+                    backgroundColor: Colors.white.withOpacity(0.3),
+                    valueColor: const AlwaysStoppedAnimation<Color>(
+                      BabyCareColors.secondGreen,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 15),
+
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: BabyCareColors.primaryGreen,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: (todayTasks.isEmpty && monthlyVaccines.isEmpty)
+                      ? const Padding(
+                    padding: EdgeInsets.all(20.0),
+                    child: Center(
+                      child: Text(
+                        "No tasks for today",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  )
+                      : Column(
+                    children: [
+                      ...monthlyVaccines.map(
+                            (vax) => _buildItemUI(
+                          title: vax,
+                          description: "Monthly Vaccination Required",
+                          isDone: babyProvider.completedVaccines
+                              .contains(vax),
+                          onTap: () =>
+                              babyProvider.toggleVaccine(uid, vax),
+                        ),
+                      ),
+                      ...todayTasks.map(
+                            (r) => _buildItemUI(
+                          title: r.reminname,
+                          description: r.remindescrption,
+                          isDone: r.isDone,
+                          onTap: () => context
+                              .read<ReminderProvider>()
+                              .toggleStatus(uid, r),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
+}
 
   // ── Unified item widget ────────────────────────────────────────────────────
 
@@ -661,4 +705,3 @@ class _HomeContentState extends State<HomeContent> {
       ),
     );
   }
-}

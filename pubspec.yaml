@@ -47,6 +47,6 @@ flutter:
     assets:
       - assets/
       - assets/icons/
-      - assets/baby_care.jpg
+      - assets/baby_care.png
       - assets/background.jpg
       - assets/lion-avatar.jpg

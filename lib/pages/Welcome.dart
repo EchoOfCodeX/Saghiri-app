@@ -1,13 +1,11 @@
 
 import 'package:flutter/material.dart';
-// UI import
-import 'package:animated_text_kit/animated_text_kit.dart';// we need it to show the letter one by one
-import 'package:babycare/core/colors.dart'; // for colors
-
-//import the packege of provider to cheak if it is exist => go home page or no => go to the log in page
+import 'package:animated_text_kit/animated_text_kit.dart';
+import 'package:babycare/core/colors.dart';
 import 'package:provider/provider.dart';
-import 'package:babycare/providers/auth_provider.dart';
-
+// إضافات ضرورية للتحقق من المستخدم
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:babycare/providers/Babyinfo_provider.dart';
 
 class Welcome extends StatefulWidget {
   const Welcome({super.key});
@@ -23,8 +21,8 @@ class _WelcomeState extends State<Welcome> {
   void initState() {
     super.initState();
 
-    //after 4 sec the photo appears in the page
-    Future.delayed(Duration(seconds: 4), () {
+    // 1. إظهار الصورة بعد 4 ثوانٍ
+    Future.delayed(const Duration(seconds: 4), () {
       if (mounted) {
         setState(() {
           _opacity = 1.0;
@@ -32,24 +30,35 @@ class _WelcomeState extends State<Welcome> {
       }
     });
 
-    //After 8 seconds, it goes to the Home or Login page depending on the status
-    Future.delayed(Duration(seconds: 8), () {
+    // 2. التحقق من التوجه (Login أو Home) بعد 8 ثوانٍ
+    Future.delayed(const Duration(seconds: 8), () async {
       if (!mounted) return;
-        final auth = context.read<AuthProvider>();
-        // Read authentication information from the provider (like username or token)
-        Navigator.pushReplacementNamed(
-          context,
-          auth.isAuthenticated ? "Home" : "Login",
-        );
-        // If the user is already authenticated, navigate to the Home page
-        // If the user is not authenticated, navigate to the Login page
+
+      // فنياً: نتحقق من حالة المستخدم المسجل في Firebase
+      User? user = FirebaseAuth.instance.currentUser;
+
+      if (user != null) {
+        // إذا كان المستخدم مسجلاً دخول مسبقاً:
+        // نقوم بجلب بيانات الطفل أولاً لضمان جاهزية الصفحة الرئيسية
+        await Provider.of<BabyInfoProvider>(context, listen: false)
+            .fetchBabyData(user.uid);
+
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, '/Home');
+        }
+      } else {
+        // إذا لم يكن هناك مستخدم مسجل:
+        if (mounted) {
+          Navigator.pushReplacementNamed(context, '/Login');
+        }
+      }
     });
   }
-// in this part the UI building
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Color(0xffe0f2e9),
+      backgroundColor: const Color(0xffe0f2e9),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -64,29 +73,29 @@ class _WelcomeState extends State<Welcome> {
                     color: BabyCareColors.secondGreen,
                     shadows: [
                       Shadow(
-                        color:BabyCareColors.secondGreen,
+                        color: BabyCareColors.secondGreen,
                         offset: Offset(2, 2),
                         blurRadius: 10,
                       ),
                     ],
                   ),
                   cursor: "",
-                  speed: Duration(milliseconds: 200),
+                  speed: const Duration(milliseconds: 200),
                 ),
               ],
-              displayFullTextOnTap: true,
+              isRepeatingAnimation: false,
             ),
             const SizedBox(height: 10),
             AnimatedOpacity(
               opacity: _opacity,
-              duration: Duration(seconds: 4),
+              duration: const Duration(seconds: 4),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(45),
                 child: Image.asset(
-                  'assets/baby_care.jpg',
+                  'assets/baby_care.png',
                   width: MediaQuery.of(context).size.width * 0.9,
                   height: MediaQuery.of(context).size.height * 0.5,
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain, // لجعل اللوغو يظهر كاملاً دون قص
                 ),
               ),
             ),

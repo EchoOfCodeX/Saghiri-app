@@ -10,7 +10,7 @@ class CryAnalyzerService {
 
   // Replace with your actual Hugging Face Space URL
   static const String _apiUrl =
-      'https://your-username-cry-analyzer.hf.space/predict';
+      'https://abla-t-baby-care-ai-api.hf.space/analyze_cry';
 
   String? _audioPath;
 
@@ -25,7 +25,7 @@ class CryAnalyzerService {
     await _recorder.start(
       const RecordConfig(
         encoder: AudioEncoder.wav,
-        sampleRate: 22050,   // must match Python preprocessing
+        sampleRate: 16000,   // must match Python preprocessing
         numChannels: 1,
       ),
       path: _audioPath!,
