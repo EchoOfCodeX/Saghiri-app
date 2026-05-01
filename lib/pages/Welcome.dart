@@ -92,7 +92,7 @@ class _WelcomeState extends State<Welcome> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(45),
                 child: Image.asset(
-                  'assets/baby_care.png',
+                  'assets/logo.png',
                   width: MediaQuery.of(context).size.width * 0.9,
                   height: MediaQuery.of(context).size.height * 0.5,
                   fit: BoxFit.contain, // لجعل اللوغو يظهر كاملاً دون قص

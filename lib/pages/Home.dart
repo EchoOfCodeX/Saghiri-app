@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
@@ -37,6 +38,15 @@ class _HomeState extends State<Home> {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _initializeData();
+      Timer.periodic(Duration(seconds: 10), (timer) {
+        final healthProvider = Provider.of<Health>(context, listen: false);
+        final user = FirebaseAuth.instance.currentUser;
+
+        if (user != null) {
+
+          healthProvider.fetchFromHardware('192.168.4.1', user.uid);
+        }
+      });
     });
   }
 
@@ -214,7 +224,7 @@ class _HomeState extends State<Home> {
                     image: DecorationImage(
                       image: AssetImage(
                         babyInfo.gender == 'girl'
-                            ? 'assets/icons/Cat.jpg'
+                            ? 'assets/Cat.jpg'
                             : 'assets/lion-avatar.jpg',
                       ),
                       fit: BoxFit.cover,
@@ -432,7 +442,7 @@ class _HomeContentState extends State<HomeContent> {
                           child: _buildCard(
                             context,
                             "Temperature",
-                            "${health.temp ?? '-'} °C",
+                            "${(health.temp) ?? '-'} °C",
                             FontAwesomeIcons.thermometerThreeQuarters,
                             tempStatus(health.temp ?? 0),
                           ),

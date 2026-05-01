@@ -45,8 +45,17 @@ flutter:
     uses-material-design: true # هذا السطر هو المسؤول عن إظهار أيقونات Flutter الأساسية
 
     assets:
-      - assets/
-      - assets/icons/
-      - assets/baby_care.png
-      - assets/background.jpg
+      - assets/logo.png
       - assets/lion-avatar.jpg
+      - assets/Cat.jpg
+      - assets/phone_icon.png
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/phone_icon.png"
+
+  adaptive_icon_background: "#DDF2EB"
+  adaptive_icon_foreground: "assets/phone_icon.png"
+
+  min_sdk_android: 21
