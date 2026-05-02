@@ -21,6 +21,7 @@ import 'package:babycare/pages/Welcome.dart'; // تأكد أن اسم الملف
 
 void main() async {
   // 1. التأكد من تهيئة Flutter
+
   WidgetsFlutterBinding.ensureInitialized();
 
   // 2. تهيئة Firebase
