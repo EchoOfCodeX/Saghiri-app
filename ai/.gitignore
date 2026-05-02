@@ -1,0 +1,23 @@
+# Environments
+venv_lstm/
+.env
+
+# Python internals
+__pycache__/
+*.pyc
+
+# Data & train files
+fever_data.csv
+X_test.npy
+X_train.npy
+y_test.npy
+y_train.npy
+donateacry_corpus/
+*.wav
+X_mfcc.npy
+y_mfcc.npy
+cry_classes.npy
+
+# OS files
+.DS_Store
+Thumbs.db
