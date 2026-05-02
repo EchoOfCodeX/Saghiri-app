@@ -137,22 +137,27 @@ class _HomeState extends State<Home> {
                 children: [
                   Text(emoji, style: const TextStyle(fontSize: 40)),
                   const SizedBox(width: 16),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
-                          color: BabyCareColors.secondGreen,
+                  // التعديل هنا: استخدام Expanded لمنع الـ Overflow في النصوص
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          name,
+                          softWrap: true, // للسماح للنص بالنزول لسطر جديد إذا كان طويلاً
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            color: BabyCareColors.secondGreen,
+                          ),
                         ),
-                      ),
-                      Text(
-                        '${confidence.toStringAsFixed(0)}% confidence',
-                        style: const TextStyle(color: Colors.grey, fontSize: 14),
-                      ),
-                    ],
+                        Text(
+                          '${confidence.toStringAsFixed(0)}% confidence',
+                          style: const TextStyle(color: Colors.grey, fontSize: 14),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -163,13 +168,17 @@ class _HomeState extends State<Home> {
                 child: ElevatedButton.icon(
                   onPressed: () {
                     context.read<CryProvider>().dismissResult();
-                    setState(() => _currentIndex = 3); // الانتقال لصفحة AI
+                    setState(() => _currentIndex = 3);
                   },
                   icon: const Icon(Icons.chat_bubble_outline, size: 18),
-                  label: const Text('Ask Chatbot'),
+                  label: const Text(
+                    'Ask Chatbot',
+                    overflow: TextOverflow.ellipsis, // حماية إضافية للزر
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: BabyCareColors.secondGreen,
                     foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12), // تحسين شكل الزر
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
