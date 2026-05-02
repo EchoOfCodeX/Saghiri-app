@@ -38,16 +38,18 @@
  
 ## 🌟 Overview
  
-**Saghiri** (Arabic for *"My Little One"*) is a smart, all-in-one child healthcare application designed to help parents continuously monitor their baby's health in real time. By combining a custom-built smartwatch equipped with medical-grade sensors, a Flutter mobile app, and an AI-powered prediction engine, Saghiri enables early detection of health anomalies before they become serious concerns.
+**Saghiri** (Arabic for *"My Little One"*) is a smart, all-in-one child healthcare application designed to help parents continuously monitor their baby's health in real time. By combining a custom-built wearable bracelet equipped with non-medical grade sensors, a Flutter mobile app, and an AI-powered prediction engine, Saghiri enables early detection of health anomalies before they become serious concerns.
+Designed for infants aged 0 to 3 years, Saghiri bridges the communication gap between babies and parents by converting physiological signals and audio cues into actionable insights.
  
 ### 🎯 Why Saghiri?
  
 | Problem | Solution |
 |---------|----------|
 | Difficulty monitoring a baby's health continuously | Real-time monitoring via smartwatch sensors |
-| Late detection of fever or illness | AI-based early prediction engine |
+| Late detection of fever or illness | LSTM-based fever prediction 10 minutes ahead |
 | Missing vaccination appointments | Automated, scheduled reminders |
 | Need for quick medical guidance | 24/7 AI-powered chatbot assistant |
+| Understanding why a baby cries | Cry analysis using audio AI |
  
 ---
  
@@ -63,6 +65,7 @@
 - Full history log of all health events and alerts
 ### 🤖 AI-Powered Intelligence
 - **Early Prediction** of fever or illness onset before symptoms appear
+- **Cry Analysis** to help identify the probable cause of a baby's cry from a short 5-second audio
 - **AI Chatbot Assistant** to answer common health-related questions around the clock
 ### 📅 Health Management
 - Vaccination schedule reminders with precise date tracking
@@ -102,7 +105,7 @@
  
 **Data Flow:**
 ```
-Sensors → ESP32 → WiFi Access Point → Flutter Mobile App → Backend / AI Engine
+Sensors → ESP32 → WiFi Access Point → Flutter Mobile App → Backend / Flask AI
 ```
  
 ---
@@ -136,7 +139,18 @@ Sensors → ESP32 → WiFi Access Point → Flutter Mobile App → Backend / AI 
 | DS18B20 Sensor | Body temperature measurement |
 | MAX30102 Sensor | Heart rate & SpO2 measurement |
 | WiFi Access Point | Communication bridge between device and app |
- 
+
+### 📱 AI
+| Component | Technology | Detail |
+|-----------|------------|--------|
+| Language | Python | 3.11+ |
+| API Framework | Flask + Flask-CORS | REST endpoints |
+| Deployment | Hugging Face Spaces | abla-t/baby-care-ai-api |
+| Fever Predictor | LSTM (Keras) | fever_prediction_model.keras |
+| Cry Analyzer | Random Forest (scikit-learn) | cry_model_rf.pkl |
+| Feature Extraction | MFCC via librosa | 40 coefficients → 80 features |
+| Chatbot | OpenRouter API | openrouter/auto model |
+
 ---
  
 ## ✅ Prerequisites
@@ -263,12 +277,12 @@ This project was built with ❤️ by:
  
 | Name | Role |
 |------|------|
-| **Roudaina Boudehane** | Team Member |
-| **Abla Takouk** | Team Member |
-| **Salsabil Azil** | Team Member |
-| **Amina Khoudas** | Team Member |
-| **Douaa Bouchareb** | Team Member |
-| **Hadjer Boulenouar** | Team Member |
+| **Roudaina Boudehane** | Backend |
+| **Abla Takouk** | AIL/ML |
+| **Salsabil Azil** | Hardware |
+| **Amina Khoudas** | Frontend |
+| **Douaa Bouchareb** | Frontend |
+| **Hadjer Boulenouar** | API Integration |
  
 ---
  
