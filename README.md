@@ -266,9 +266,9 @@ This project was built with ❤️ by:
 | **Roudaina Boudehane** | Team Member |
 | **Abla Takouk** | Team Member |
 | **Salsabil Azil** | Team Member |
-| **Amina Khouda** | Team Member |
+| **Amina Khoudas** | Team Member |
 | **Douaa Bouchareb** | Team Member |
-| **Hadjer Boulounoir** | Team Member |
+| **Hadjer Boulenouar** | Team Member |
  
 ---
  
